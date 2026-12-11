@@ -912,16 +912,146 @@
  {
   "id": "skysweat",
   "part": "top",
-  "name": "파란 맨투맨"
+  "name": "하늘색 퍼프 맨투맨"
  },
  {
   "id": "mintsneak",
   "part": "shoes",
-  "name": "민트 운동화"
+  "name": "민트 꽃신"
  },
  {
   "id": "pinkbeanie",
   "part": "head",
-  "name": "분홍 털모자"
+  "name": "분홍 고양이 털모자"
+ },
+ {
+  "id": "qstraw",
+  "part": "head",
+  "name": "빨간 딸기 머리핀"
+ },
+ {
+  "id": "qmedal",
+  "part": "head",
+  "name": "금메달 머리핀"
+ },
+ {
+  "id": "qladle",
+  "part": "tool",
+  "name": "나무 국자"
+ },
+ {
+  "id": "qstarsh",
+  "part": "bottom",
+  "name": "분홍 별 반바지"
+ },
+ {
+  "id": "qcupcake",
+  "part": "head",
+  "name": "분홍 컵케이크 머리핀"
+ },
+ {
+  "id": "qpaw",
+  "part": "top",
+  "name": "노란 발자국 티셔츠"
+ },
+ {
+  "id": "qmallow",
+  "part": "tool",
+  "name": "마시멜로 꼬치"
+ },
+ {
+  "id": "qbrush",
+  "part": "tool",
+  "name": "파란 물감 붓"
+ },
+ {
+  "id": "qnote",
+  "part": "head",
+  "name": "노란 음표 머리핀"
+ },
+ {
+  "id": "qfishhat",
+  "part": "head",
+  "name": "노란 물고기 벙거지"
+ },
+ {
+  "id": "qleaf",
+  "part": "shoes",
+  "name": "연두 나뭇잎 운동화"
+ },
+ {
+  "id": "qsun",
+  "part": "top",
+  "name": "하얀 해바라기 티셔츠"
+ },
+ {
+  "id": "qberry",
+  "part": "shoes",
+  "name": "빨간 딸기 운동화"
+ },
+ {
+  "id": "qcampsh",
+  "part": "bottom",
+  "name": "갈색 소나무 반바지"
+ },
+ {
+  "id": "qstar",
+  "part": "top",
+  "name": "남색 별자리 맨투맨"
+ },
+ {
+  "id": "qcloud",
+  "part": "shoes",
+  "name": "하늘색 구름 운동화"
+ },
+ {
+  "id": "qegg",
+  "part": "head",
+  "name": "알껍데기 모자"
+ },
+ {
+  "id": "qwave",
+  "part": "top",
+  "name": "하늘색 파도 티셔츠"
+ },
+ {
+  "id": "qjump",
+  "part": "shoes",
+  "name": "빨간 점프 운동화"
+ },
+ {
+  "id": "qvolley",
+  "part": "top",
+  "name": "주황 배구 운동복"
+ },
+ {
+  "id": "qball",
+  "part": "bag",
+  "name": "축구공 가방"
+ },
+ {
+  "id": "qdisc",
+  "part": "head",
+  "name": "주황 운동 모자"
+ },
+ {
+  "id": "qgym",
+  "part": "bottom",
+  "name": "보라 트레이닝 바지"
+ },
+ {
+  "id": "qsparkle",
+  "part": "shoes",
+  "name": "무지개 별 운동화"
+ },
+ {
+  "id": "qcape",
+  "part": "bag",
+  "name": "빨간 영웅 망토"
+ },
+ {
+  "id": "qwing",
+  "part": "bag",
+  "name": "무지개 요정 날개"
  }
 ]
