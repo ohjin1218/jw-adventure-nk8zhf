@@ -15444,7 +15444,7 @@ function lgCover(g,im,W,H,ax){if(ax==null)ax=0.5;if(!im.naturalWidth){g.fillStyl
 // 12-10 WP3: 스포츠센터 로비 '기록 메달판' — 기록이 없어도 "도전 N번!"으로 칭찬, 오늘 세운 기록은 'NEW 기록!' 도장
 /* 12-10 2차 WP-C(개발 TOP1·구조 TOP3·디자인 D2): 로비 메달판 — 7종목 작은 칸, 빈 메달 자리 3개(동·은·금 글자), 최고 기록 숫자, 오늘 세운 기록 NEW.
    칸을 누르면 그 종목 메달 조건, 맨 아래 줄은 오늘 도윤이 도전장(안 받았으면 '📮 받기') */
-function spBoard(){const L=medalList(),R=recAll(),nw=k=>R[k]&&R[k].best!=null&&R[k].d===SV.day&&SV.day>0;
+function spBoard(){const L=medalList().filter(m=>['swim','vb','jr','fit'].includes(m.id)),R=recAll(),nw=k=>R[k]&&R[k].best!=null&&R[k].d===SV.day&&SV.day>0;
   const cells=L.map(m=>`<div class="wpcS" data-k="${m.id}">${nw(m.id)?'<span class="nw">NEW</span>':''}<b>${m.ico} ${m.nm}</b><i>${m.slots.map(s=>s.got?s.md:`<u>${s.nm}</u>`).join('')}</i><small>${m.best!=null?'🏆 '+m.bestTxt:m.n?`${m.n}번 해 봤어요`:'처음이에요'}</small></div>`).join('');
   return `<div class="wpcB7">${cells}</div>${spChalRow()}`;}
 /* 12-10 2차 WP-C(WP-A 에서 넘어옴 — 로비 트로피 선반): 로비 위쪽 나무 선반(CSS)에 받은 메달(이모지)을 종목 그림과 함께 세워 둬요.
@@ -15479,7 +15479,7 @@ function spBoard0(){const R=recAll(),S=swLv(),V=vbLv(),nw=(...k)=>k.some(x=>R[x]
   const C=chalOn()?chalToday():null,ch=C&&['swim','vb','jr'].includes(C.k)?`<div class="mdD">🏅 오늘 도윤이 도전장: ${CHAL[C.k].txt(C.goal)}${C.done?' ✅ 성공!':''}</div>`:'';
   return `<div class="mdB">${c1}${c2}${c3}</div>${ch}`;}
 document.head.insertAdjacentHTML('beforeend',`<style id="wpcCss">
-#lgG .wpcB7{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;width:100%}
+#lgG .wpcB7{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;width:100%}
 #lgG .wpcS{background:#fff8eaee;border:2px solid #c98a2a;border-radius:12px;padding:3px 2px 2px;text-align:center;color:#4a3420;line-height:1.2;position:relative;cursor:pointer;min-width:0}
 #lgG .wpcS b{display:block;font-weight:normal;font-size:clamp(12px,1.6vw,15px);white-space:nowrap;overflow:hidden}
 #lgG .wpcS i{display:block;font-style:normal;font-size:clamp(14px,1.9vw,17px);white-space:nowrap;letter-spacing:-1px}
@@ -15530,17 +15530,17 @@ function spLobby(){try{teeApply();}catch(_){}const G=lgOpen('🏟️ 동네 스�
     if(typeof spTeeUI==='function')G.btn('🎽 운동복',()=>spTeeUI(G,ft),'wpcTee');};
   // 메달 칸을 누르면: 그 종목 메달 세 자리와 조건
   const tip=k=>{const m=medalList().find(x=>x.id===k);if(!m)return;G.ft.innerHTML=`<div class="card"><b>${m.ico} ${m.nm}</b>${m.best!=null?`  🏆 ${m.bestTxt}`:''}\n${m.slots.map(s=>`${s.got?s.md:'⚪'} ${s.nm} — ${s.t}${s.got?' ✅':''}`).join('\n')}</div>`;
-    if(typeof openBook==='function')G.btn('📒 수첩에서 보기',()=>{G.close();try{openBook('rec');}catch(e){console.warn(e);}});G.btn('↩ 돌아가기',ft,'go');};
+    if(typeof openBook==='function')G.btn('📒 수첩에서 보기',()=>{G.close();try{openBook('rec');const _spT=setInterval(()=>{if(!dexOpen){clearInterval(_spT);setTimeout(()=>{try{if(!uiOpen()&&!mgOpen)spLobby();}catch(_){}},150);}},200);}catch(e){console.warn(e);}});G.btn('↩ 돌아가기',ft,'go');};
   // 📮 도윤이 도전장 받기: 💪 오늘 도전 / 🔥 기록 깨기 (구조 TOP3 ③ — 아이가 스스로 고름)
   const pick=()=>{const C=chalToday(),k=C.k,fg=chalFire(k);G.ft.innerHTML=`<div class="card">👦 도윤: "오늘은 ${CHAL_NM[k]} 도전! 어떻게 할래?"${['swim','vb','jr'].includes(k)?'':`\n📍 ${CHAL[k].where}에서 해요`}</div>`;
     const done=f=>{chalTake(f);ft();const d=G.ft.querySelector('.mdD');if(d)d.insertAdjacentHTML('beforeend',`<br>👦 도윤: "좋아! ${f?'네 기록 깨기, 기대할게!':'기다릴게!'}"`);};
     G.btn('💪 '+CHAL[k].txt(C.goal),()=>done(0),'go');if(fg!=null)G.btn('🔥 '+CHAL_F[k].ft(fg),()=>done(1));G.btn('↩ 다음에',ft);};
   ft();
-  wpcShelf(()=>{if(typeof openBook==='function'){G.close();try{openBook('rec');}catch(e){console.warn(e);}}else tip(MEDAL_K[0]);});   /* 12-10 2차 WP-C: 로비 트로피 선반 */
+  wpcShelf(()=>{if(typeof openBook==='function'){G.close();try{openBook('rec');const _spT=setInterval(()=>{if(!dexOpen){clearInterval(_spT);setTimeout(()=>{try{if(!uiOpen()&&!mgOpen)spLobby();}catch(_){}},150);}},200);}catch(e){console.warn(e);}}else tip(MEDAL_K[0]);});   /* 12-10 2차 WP-C: 로비 트로피 선반 */
   let M={s:1,ox:0,oy:0},hov=-1;
   G.cv.addEventListener('pointerdown',e=>{e.preventDefault();const r=G.cv.getBoundingClientRect(),x=(e.clientX-r.left-M.ox)/M.s,y=(e.clientY-r.top-M.oy)/M.s;
     const i=DOORS.findIndex(d=>x>=d.r[0]&&x<=d.r[2]&&y>=d.r[1]&&y<=d.r[3]);if(i>=0)go(DOORS[i]);
-    else if(x>=1360&&y>=300&&y<=760){SFX('tap');if(typeof openBook==='function'){G.close();try{openBook('rec');}catch(e){console.warn(e);}}else tip(MEDAL_K[0]);}   /* 트로피 장식장 → 메달 */
+    else if(x>=1360&&y>=300&&y<=760){SFX('tap');if(typeof openBook==='function'){G.close();try{openBook('rec');const _spT=setInterval(()=>{if(!dexOpen){clearInterval(_spT);setTimeout(()=>{try{if(!uiOpen()&&!mgOpen)spLobby();}catch(_){}},150);}},200);}catch(e){console.warn(e);}}else tip(MEDAL_K[0]);}   /* 트로피 장식장 → 메달 */
     else if(x>540&&x<1070&&y>560&&y<820)toast('🛎️ 안내 선생님: "오늘도 즐겁게 운동해요! 물 자주 마시기!"');});
   G.loop(now=>{const {g,W,H}=G;M=lgCover(g,SPIM.lobby,W,H);const t=now/1000;
     /* 12-10 4차 WP-I1(후속 44): 이름표 앞 이모지를 수채 아이콘 그림으로(icoDraw). 그림이 아직 없으면 예전처럼 글자 한 줄 */
