@@ -1,0 +1,912 @@
+[
+ {
+  "id": "earmuff",
+  "part": "head",
+  "name": "하얀 귀마개"
+ },
+ {
+  "id": "ribbon",
+  "part": "head",
+  "name": "분홍 리본"
+ },
+ {
+  "id": "flower",
+  "part": "head",
+  "name": "꽃 머리띠"
+ },
+ {
+  "id": "beanie",
+  "part": "head",
+  "name": "노란 털모자"
+ },
+ {
+  "id": "stripe",
+  "part": "top",
+  "name": "줄무늬 긴팔"
+ },
+ {
+  "id": "jeans",
+  "part": "bottom",
+  "name": "청바지"
+ },
+ {
+  "id": "skirt",
+  "part": "bottom",
+  "name": "분홍 치마"
+ },
+ {
+  "id": "red",
+  "part": "shoes",
+  "name": "빨간 운동화"
+ },
+ {
+  "id": "hoodie",
+  "part": "top",
+  "name": "라벤더 후드티"
+ },
+ {
+  "id": "denimjk",
+  "part": "top",
+  "name": "청재킷"
+ },
+ {
+  "id": "varsity",
+  "part": "top",
+  "name": "야구 점퍼"
+ },
+ {
+  "id": "smiley",
+  "part": "top",
+  "name": "스마일 티셔츠"
+ },
+ {
+  "id": "track",
+  "part": "top",
+  "name": "트랙 재킷"
+ },
+ {
+  "id": "flannel",
+  "part": "top",
+  "name": "체크 셔츠"
+ },
+ {
+  "id": "sweat",
+  "part": "top",
+  "name": "초록 맨투맨"
+ },
+ {
+  "id": "puffer",
+  "part": "top",
+  "name": "패딩 점퍼"
+ },
+ {
+  "id": "knit",
+  "part": "top",
+  "name": "크림 니트"
+ },
+ {
+  "id": "soccer",
+  "part": "top",
+  "name": "축구 유니폼"
+ },
+ {
+  "id": "pinkcardi",
+  "part": "top",
+  "name": "분홍 가디건"
+ },
+ {
+  "id": "bomber",
+  "part": "top",
+  "name": "카키 항공점퍼"
+ },
+ {
+  "id": "rainbow",
+  "part": "top",
+  "name": "무지개 티셔츠"
+ },
+ {
+  "id": "polo",
+  "part": "top",
+  "name": "민트 카라티"
+ },
+ {
+  "id": "tiedye",
+  "part": "top",
+  "name": "타이다이 티셔츠"
+ },
+ {
+  "id": "windbr",
+  "part": "top",
+  "name": "알록달록 바람막이"
+ },
+ {
+  "id": "fleece",
+  "part": "top",
+  "name": "뽀글이 점퍼"
+ },
+ {
+  "id": "redstripe",
+  "part": "top",
+  "name": "빨간 줄무늬 티"
+ },
+ {
+  "id": "raglan",
+  "part": "top",
+  "name": "야구 티셔츠"
+ },
+ {
+  "id": "cat",
+  "part": "top",
+  "name": "고양이 티셔츠"
+ },
+ {
+  "id": "chambray",
+  "part": "top",
+  "name": "데님 셔츠"
+ },
+ {
+  "id": "vest",
+  "part": "top",
+  "name": "패딩 조끼"
+ },
+ {
+  "id": "halfzip",
+  "part": "top",
+  "name": "남색 반집업"
+ },
+ {
+  "id": "raincoat",
+  "part": "top",
+  "name": "노란 우비"
+ },
+ {
+  "id": "trench",
+  "part": "top",
+  "name": "베이지 트렌치코트"
+ },
+ {
+  "id": "basket",
+  "part": "top",
+  "name": "농구 유니폼"
+ },
+ {
+  "id": "basketno",
+  "part": "top",
+  "name": "등번호 농구 유니폼"
+ },
+ {
+  "id": "argyle",
+  "part": "top",
+  "name": "니트 조끼"
+ },
+ {
+  "id": "xmas",
+  "part": "top",
+  "name": "크리스마스 스웨터"
+ },
+ {
+  "id": "heart",
+  "part": "top",
+  "name": "하트 맨투맨"
+ },
+ {
+  "id": "jeogori",
+  "part": "top",
+  "name": "한복 저고리"
+ },
+ {
+  "id": "blazer",
+  "part": "top",
+  "name": "남색 블레이저"
+ },
+ {
+  "id": "lemon",
+  "part": "top",
+  "name": "레몬 블라우스"
+ },
+ {
+  "id": "tank",
+  "part": "top",
+  "name": "노란 민소매"
+ },
+ {
+  "id": "blackhood",
+  "part": "top",
+  "name": "검정 후드티"
+ },
+ {
+  "id": "cord",
+  "part": "top",
+  "name": "자주색 코듀로이 셔츠"
+ },
+ {
+  "id": "dino",
+  "part": "top",
+  "name": "공룡 티셔츠"
+ },
+ {
+  "id": "strawberry",
+  "part": "top",
+  "name": "딸기 티셔츠"
+ },
+ {
+  "id": "sailor",
+  "part": "top",
+  "name": "세일러 블라우스"
+ },
+ {
+  "id": "fuzzy",
+  "part": "top",
+  "name": "보송 라일락 스웨터"
+ },
+ {
+  "id": "mustcardi",
+  "part": "top",
+  "name": "겨자색 가디건"
+ },
+ {
+  "id": "ruffle",
+  "part": "top",
+  "name": "프릴 블라우스"
+ },
+ {
+  "id": "orangehood",
+  "part": "top",
+  "name": "주황 집업 후드"
+ },
+ {
+  "id": "cloud",
+  "part": "top",
+  "name": "구름 셔츠"
+ },
+ {
+  "id": "peacoat",
+  "part": "top",
+  "name": "남색 코트"
+ },
+ {
+  "id": "pinkpuffer",
+  "part": "top",
+  "name": "분홍 패딩"
+ },
+ {
+  "id": "gingham",
+  "part": "top",
+  "name": "깅엄 블라우스"
+ },
+ {
+  "id": "rocket",
+  "part": "top",
+  "name": "로켓 티셔츠"
+ },
+ {
+  "id": "unicorn",
+  "part": "top",
+  "name": "유니콘 티셔츠"
+ },
+ {
+  "id": "dobok",
+  "part": "top",
+  "name": "태권도복"
+ },
+ {
+  "id": "turtle",
+  "part": "top",
+  "name": "겨자색 목폴라"
+ },
+ {
+  "id": "leggings",
+  "part": "bottom",
+  "name": "검정 레깅스"
+ },
+ {
+  "id": "cargo",
+  "part": "bottom",
+  "name": "카고 바지"
+ },
+ {
+  "id": "jogger",
+  "part": "bottom",
+  "name": "회색 조거 바지"
+ },
+ {
+  "id": "tennis",
+  "part": "bottom",
+  "name": "남색 테니스 치마"
+ },
+ {
+  "id": "denimsk",
+  "part": "bottom",
+  "name": "청치마"
+ },
+ {
+  "id": "wide",
+  "part": "bottom",
+  "name": "검정 와이드 바지"
+ },
+ {
+  "id": "plaid",
+  "part": "bottom",
+  "name": "빨간 체크 치마"
+ },
+ {
+  "id": "overalls",
+  "part": "bottom",
+  "name": "청 멜빵 반바지"
+ },
+ {
+  "id": "denimshort",
+  "part": "bottom",
+  "name": "청반바지"
+ },
+ {
+  "id": "bike",
+  "part": "bottom",
+  "name": "검정 바이커 쇼츠"
+ },
+ {
+  "id": "chino",
+  "part": "bottom",
+  "name": "베이지 반바지"
+ },
+ {
+  "id": "flare",
+  "part": "bottom",
+  "name": "나팔 청바지"
+ },
+ {
+  "id": "corduroy",
+  "part": "bottom",
+  "name": "갈색 코듀로이 바지"
+ },
+ {
+  "id": "pinkjog",
+  "part": "bottom",
+  "name": "분홍 조거 바지"
+ },
+ {
+  "id": "trackpt",
+  "part": "bottom",
+  "name": "트랙 바지"
+ },
+ {
+  "id": "midi",
+  "part": "bottom",
+  "name": "긴 플리츠 치마"
+ },
+ {
+  "id": "floral",
+  "part": "bottom",
+  "name": "꽃무늬 치마"
+ },
+ {
+  "id": "cargosk",
+  "part": "bottom",
+  "name": "카고 치마"
+ },
+ {
+  "id": "chima",
+  "part": "bottom",
+  "name": "한복 치마"
+ },
+ {
+  "id": "aline",
+  "part": "bottom",
+  "name": "검정 A라인 치마"
+ },
+ {
+  "id": "check",
+  "part": "bottom",
+  "name": "체크 바지"
+ },
+ {
+  "id": "whitejn",
+  "part": "bottom",
+  "name": "흰 청바지"
+ },
+ {
+  "id": "skort",
+  "part": "bottom",
+  "name": "흰 테니스 스코트"
+ },
+ {
+  "id": "yellowsk",
+  "part": "bottom",
+  "name": "겨자색 치마"
+ },
+ {
+  "id": "lavtutu",
+  "part": "bottom",
+  "name": "보라 튜튜"
+ },
+ {
+  "id": "oliveshort",
+  "part": "bottom",
+  "name": "올리브 반바지"
+ },
+ {
+  "id": "redpant",
+  "part": "bottom",
+  "name": "빨간 바지"
+ },
+ {
+  "id": "polka",
+  "part": "bottom",
+  "name": "물방울 치마"
+ },
+ {
+  "id": "rainleg",
+  "part": "bottom",
+  "name": "무지개 레깅스"
+ },
+ {
+  "id": "daisyshort",
+  "part": "bottom",
+  "name": "데이지 반바지"
+ },
+ {
+  "id": "navyjog",
+  "part": "bottom",
+  "name": "남색 츄리닝"
+ },
+ {
+  "id": "pinkshort",
+  "part": "bottom",
+  "name": "분홍 반바지"
+ },
+ {
+  "id": "brownplaid",
+  "part": "bottom",
+  "name": "갈색 체크 치마"
+ },
+ {
+  "id": "cap",
+  "part": "head",
+  "name": "흰 야구모자"
+ },
+ {
+  "id": "hightop",
+  "part": "shoes",
+  "name": "흰 하이탑"
+ },
+ {
+  "id": "bucket",
+  "part": "head",
+  "name": "베이지 벙거지"
+ },
+ {
+  "id": "chunky",
+  "part": "shoes",
+  "name": "검정 운동화"
+ },
+ {
+  "id": "phones",
+  "part": "head",
+  "name": "헤드폰"
+ },
+ {
+  "id": "boots",
+  "part": "shoes",
+  "name": "갈색 부츠"
+ },
+ {
+  "id": "shades",
+  "part": "head",
+  "name": "머리 위 선글라스"
+ },
+ {
+  "id": "runner",
+  "part": "shoes",
+  "name": "분홍 러닝화"
+ },
+ {
+  "id": "clips",
+  "part": "head",
+  "name": "별 머리핀"
+ },
+ {
+  "id": "ugg",
+  "part": "shoes",
+  "name": "털부츠"
+ },
+ {
+  "id": "band",
+  "part": "head",
+  "name": "하늘색 머리띠"
+ },
+ {
+  "id": "rain",
+  "part": "shoes",
+  "name": "장화"
+ },
+ {
+  "id": "beret",
+  "part": "head",
+  "name": "빨간 베레모"
+ },
+ {
+  "id": "mary",
+  "part": "shoes",
+  "name": "검정 메리제인"
+ },
+ {
+  "id": "claw",
+  "part": "head",
+  "name": "분홍 집게핀"
+ },
+ {
+  "id": "checker",
+  "part": "shoes",
+  "name": "체크 슬립온"
+ },
+ {
+  "id": "warmer",
+  "part": "head",
+  "name": "남색 귀도리"
+ },
+ {
+  "id": "snow",
+  "part": "shoes",
+  "name": "흰 스노우 부츠"
+ },
+ {
+  "id": "glasses",
+  "part": "head",
+  "name": "동그란 안경"
+ },
+ {
+  "id": "loafer",
+  "part": "shoes",
+  "name": "갈색 로퍼"
+ },
+ {
+  "id": "visor",
+  "part": "head",
+  "name": "흰 선캡"
+ },
+ {
+  "id": "sandal",
+  "part": "shoes",
+  "name": "샌들"
+ },
+ {
+  "id": "bluebeanie",
+  "part": "head",
+  "name": "하늘색 비니"
+ },
+ {
+  "id": "clog",
+  "part": "shoes",
+  "name": "보라 고무 클로그"
+ },
+ {
+  "id": "pearl",
+  "part": "head",
+  "name": "진주 머리띠"
+ },
+ {
+  "id": "flat",
+  "part": "shoes",
+  "name": "분홍 플랫슈즈"
+ },
+ {
+  "id": "straw",
+  "part": "head",
+  "name": "밀짚모자"
+ },
+ {
+  "id": "canvas",
+  "part": "shoes",
+  "name": "흰 단화"
+ },
+ {
+  "id": "bandana",
+  "part": "head",
+  "name": "빨간 반다나"
+ },
+ {
+  "id": "hiking",
+  "part": "shoes",
+  "name": "등산화"
+ },
+ {
+  "id": "hearttie",
+  "part": "head",
+  "name": "하트 머리끈"
+ },
+ {
+  "id": "glitter",
+  "part": "shoes",
+  "name": "반짝이 운동화"
+ },
+ {
+  "id": "bear",
+  "part": "head",
+  "name": "곰돌이 머리띠"
+ },
+ {
+  "id": "skate",
+  "part": "shoes",
+  "name": "롤러스케이트"
+ },
+ {
+  "id": "platform",
+  "part": "shoes",
+  "name": "흰 통굽 운동화"
+ },
+ {
+  "id": "retro",
+  "part": "shoes",
+  "name": "레트로 운동화"
+ },
+ {
+  "id": "chelsea",
+  "part": "shoes",
+  "name": "검정 첼시 부츠"
+ },
+ {
+  "id": "yellowrain",
+  "part": "shoes",
+  "name": "노란 장화"
+ },
+ {
+  "id": "bball",
+  "part": "shoes",
+  "name": "농구화"
+ },
+ {
+  "id": "slipper",
+  "part": "shoes",
+  "name": "털 슬리퍼"
+ },
+ {
+  "id": "cleats",
+  "part": "shoes",
+  "name": "축구화"
+ },
+ {
+  "id": "cowboy",
+  "part": "shoes",
+  "name": "카우보이 부츠"
+ },
+ {
+  "id": "bluehigh",
+  "part": "shoes",
+  "name": "하늘색 하이탑"
+ },
+ {
+  "id": "suede",
+  "part": "shoes",
+  "name": "베이지 스니커즈"
+ },
+ {
+  "id": "pinkrain",
+  "part": "shoes",
+  "name": "분홍 장화"
+ },
+ {
+  "id": "goldshoe",
+  "part": "shoes",
+  "name": "반짝 금색 구두"
+ },
+ {
+  "id": "jelly",
+  "part": "shoes",
+  "name": "젤리 샌들"
+ },
+ {
+  "id": "velcro",
+  "part": "shoes",
+  "name": "찍찍이 운동화"
+ },
+ {
+  "id": "lightup",
+  "part": "shoes",
+  "name": "불빛 운동화"
+ },
+ {
+  "id": "greenclog",
+  "part": "shoes",
+  "name": "초록 고무 클로그"
+ },
+ {
+  "id": "redmary",
+  "part": "shoes",
+  "name": "빨간 메리제인"
+ },
+ {
+  "id": "tallboot",
+  "part": "shoes",
+  "name": "긴 승마 부츠"
+ },
+ {
+  "id": "orangehigh",
+  "part": "shoes",
+  "name": "주황 하이탑"
+ },
+ {
+  "id": "yellowsneak",
+  "part": "shoes",
+  "name": "노란 운동화"
+ },
+ {
+  "id": "aqua",
+  "part": "shoes",
+  "name": "아쿠아 슈즈"
+ },
+ {
+  "id": "ballet",
+  "part": "shoes",
+  "name": "발레 슈즈"
+ },
+ {
+  "id": "crown",
+  "part": "head",
+  "name": "왕관"
+ },
+ {
+  "id": "bunny",
+  "part": "head",
+  "name": "토끼 머리띠"
+ },
+ {
+  "id": "pinksun",
+  "part": "head",
+  "name": "분홍 챙모자"
+ },
+ {
+  "id": "catears",
+  "part": "head",
+  "name": "고양이 머리띠"
+ },
+ {
+  "id": "sailorhat",
+  "part": "head",
+  "name": "세일러 모자"
+ },
+ {
+  "id": "navycap",
+  "part": "head",
+  "name": "남색 야구모자"
+ },
+ {
+  "id": "redflap",
+  "part": "head",
+  "name": "빨간 귀달이 모자"
+ },
+ {
+  "id": "sunclip",
+  "part": "head",
+  "name": "해바라기 핀"
+ },
+ {
+  "id": "froghat",
+  "part": "head",
+  "name": "개구리 모자"
+ },
+ {
+  "id": "pinkglass",
+  "part": "head",
+  "name": "분홍 선글라스"
+ },
+ {
+  "id": "helmet",
+  "part": "head",
+  "name": "자전거 헬멧"
+ },
+ {
+  "id": "tiara",
+  "part": "head",
+  "name": "티아라"
+ },
+ {
+  "id": "chef",
+  "part": "head",
+  "name": "요리사 모자"
+ },
+ {
+  "id": "toolrod",
+  "part": "tool",
+  "name": "낚싯대"
+ },
+ {
+  "id": "toolnet",
+  "part": "tool",
+  "name": "잠자리채"
+ },
+ {
+  "id": "toolcan",
+  "part": "tool",
+  "name": "물뿌리개"
+ },
+ {
+  "id": "toolpan",
+  "part": "tool",
+  "name": "프라이팬"
+ },
+ {
+  "id": "toolshovel",
+  "part": "tool",
+  "name": "모래삽"
+ },
+ {
+  "id": "toolumb",
+  "part": "tool",
+  "name": "노란 우산"
+ },
+ {
+  "id": "toolglass",
+  "part": "tool",
+  "name": "돋보기"
+ },
+ {
+  "id": "toolflash",
+  "part": "tool",
+  "name": "손전등"
+ },
+ {
+  "id": "bagpink",
+  "part": "bag",
+  "name": "분홍 책가방"
+ },
+ {
+  "id": "bagyellow",
+  "part": "bag",
+  "name": "노란 유치원 가방"
+ },
+ {
+  "id": "bagnavy",
+  "part": "bag",
+  "name": "남색 백팩"
+ },
+ {
+  "id": "bagcross",
+  "part": "bag",
+  "name": "갈색 크로스백"
+ },
+ {
+  "id": "bagbear",
+  "part": "bag",
+  "name": "곰돌이 가방"
+ },
+ {
+  "id": "bagstraw",
+  "part": "bag",
+  "name": "라탄 크로스백"
+ },
+ {
+  "id": "bagred",
+  "part": "bag",
+  "name": "빨간 책가방"
+ },
+ {
+  "id": "bagheart",
+  "part": "bag",
+  "name": "하트 가방"
+ },
+ {
+  "id": "bagdino",
+  "part": "bag",
+  "name": "공룡 가방"
+ },
+ {
+  "id": "bagdraw",
+  "part": "bag",
+  "name": "끈 가방"
+ },
+ {
+  "id": "bagbelt",
+  "part": "bag",
+  "name": "노란 힙색"
+ },
+ {
+  "id": "bagbunny",
+  "part": "bag",
+  "name": "토끼 가방"
+ },
+ {
+  "id": "bagunicorn",
+  "part": "bag",
+  "name": "유니콘 가방"
+ }
+]

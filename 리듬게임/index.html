@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>지우의 리듬게임</title>
+<style>
+  :root{
+    --ink:#2b2233; --paper:#fff8ee; --pink:#ff7aa8; --yellow:#ffc94d; --mint:#4fd1b5; --sky:#6ab8ff;
+    --red:#e0413a; --glass:rgba(20,14,30,.55);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;overflow:hidden;background:#120d18;color:#fff;
+    font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+    touch-action:none;user-select:none;-webkit-user-select:none}
+  #bg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+  #shade{position:fixed;inset:0;z-index:1;background:radial-gradient(ellipse at center,rgba(0,0,0,.15),rgba(0,0,0,.55));pointer-events:none}
+  #stage{position:fixed;inset:0;z-index:2}
+  canvas{position:absolute;inset:0;width:100%;height:100%}
+
+  /* HUD */
+  #hud{position:fixed;left:0;right:0;top:0;z-index:3;display:none;align-items:center;gap:14px;padding:12px 16px;
+       background:linear-gradient(rgba(0,0,0,.55),transparent)}
+  #hud .t{font-weight:800;font-size:15px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #hud .score{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:900;font-size:22px;letter-spacing:.5px}
+  #prog{position:fixed;left:0;top:0;height:4px;background:var(--yellow);z-index:4;width:0}
+  #pauseBtn{border:0;background:rgba(255,255,255,.18);color:#fff;width:52px;height:52px;border-radius:14px;font-size:22px;cursor:pointer}
+
+  /* 화면(시작/결과/일시정지) */
+  .screen{position:fixed;inset:0;z-index:5;display:none;align-items:center;justify-content:center;padding:20px;
+          background:rgba(18,13,24,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  .screen.on{display:flex}
+  .card{background:var(--paper);color:var(--ink);border-radius:26px;padding:26px 24px;width:min(560px,100%);
+        box-shadow:0 20px 60px rgba(0,0,0,.45);max-height:94vh;overflow:auto}
+  h1{font-size:30px;line-height:1.1;font-weight:900;letter-spacing:-.5px}
+  h1 small{display:block;font-size:14px;font-weight:700;color:#8a7a8f;letter-spacing:0;margin-top:6px}
+  #startScr .card{width:min(720px,100%)}
+  .songs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:18px 0 10px}
+  .song{display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:18px;background:#fff;border:2px solid #f0e3d3;cursor:pointer}
+  .song.sel{border-color:var(--pink);box-shadow:0 0 0 4px rgba(255,122,168,.18)}
+  .song img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;background:#ddd;display:block}
+  .song b{font-size:16px;display:block;line-height:1.2}
+  .song span{font-size:13px;color:#8a7a8f}
+  .song .best{font-size:12px;color:var(--pink);font-weight:800;margin-top:3px}
+  .lv{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+  .lv button{padding:12px 6px;border-radius:16px;border:2px solid #f0e3d3;background:#fff;font:inherit;font-weight:800;font-size:16px;color:var(--ink);cursor:pointer}
+  .lv button small{display:block;font-size:11px;font-weight:600;color:#8a7a8f;margin-top:2px}
+  .lv button.sel{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .lv button.sel small{color:#d8cbe0}
+  .go{width:100%;padding:16px;border-radius:18px;border:0;background:var(--pink);color:#fff;font:inherit;font-size:20px;font-weight:900;cursor:pointer;box-shadow:0 6px 0 #d9567f}
+  .go:active{transform:translateY(3px);box-shadow:0 3px 0 #d9567f}
+  .sub{display:flex;gap:10px;margin-top:12px}
+  .sub button{flex:1;padding:12px;border-radius:14px;border:2px solid #e8dccd;background:#fff;font:inherit;font-weight:800;color:var(--ink);cursor:pointer}
+  .help{font-size:13px;color:#7a6b80;line-height:1.6;margin-top:14px}
+  .help kbd{display:inline-block;min-width:22px;text-align:center;padding:1px 6px;border-radius:6px;background:#efe4d6;font:inherit;font-weight:800;font-size:12px}
+  .sync{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:#7a6b80}
+  .sync button{width:30px;height:30px;border-radius:10px;border:2px solid #e8dccd;background:#fff;font-weight:900;cursor:pointer}
+  .sync b{min-width:64px;text-align:center;color:var(--ink)}
+
+  /* 결과 */
+  .grade{font-size:92px;font-weight:900;line-height:1;text-align:center;margin:8px 0 2px;
+         background:linear-gradient(180deg,var(--yellow),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .msg{text-align:center;font-weight:800;font-size:18px;margin-bottom:14px}
+  .stars{text-align:center;font-size:30px;letter-spacing:4px;margin-bottom:8px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+  .stats div{background:#fff;border-radius:14px;padding:10px 4px;text-align:center;border:2px solid #f0e3d3}
+  .stats b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+  .stats span{font-size:11px;font-weight:800}
+  .big{display:flex;justify-content:space-between;font-weight:800;padding:6px 4px;font-variant-numeric:tabular-nums}
+  .newbest{color:var(--pink);font-weight:900;text-align:center;margin-top:4px}
+</style>
+</head>
+<body>
+<video id="bg" playsinline preload="auto"></video>
+<div id="shade"></div>
+<div id="stage"><canvas id="cv"></canvas></div>
+<div id="prog"></div>
+<div id="hud"><button id="pauseBtn" aria-label="일시정지">❚❚</button><div class="t" id="hudTitle"></div><div class="score" id="hudScore">0</div></div>
+
+<!-- 시작 화면 -->
+<div class="screen on" id="startScr"><div class="card">
+  <h1>지우의 리듬게임<small>뮤직비디오에 맞춰 떨어지는 노트를 쳐요</small></h1>
+  <div class="songs" id="songList"></div>
+  <div class="lv" id="lvList">
+    <button data-lv="easy">쉬움<small>두 줄 · 천천히</small></button>
+    <button data-lv="normal">보통<small>네 줄</small></button>
+    <button data-lv="hard">어려움<small>네 줄 · 빠르게</small></button>
+  </div>
+  <div id="errMsg" style="color:#d33;font-size:14px;font-weight:600;margin:0 0 8px"></div>
+  <button class="go" id="goBtn">시작!</button>
+  <div class="help">컴퓨터: <kbd>D</kbd> <kbd>F</kbd> <kbd>J</kbd> <kbd>K</kbd> 키 (쉬움은 <kbd>F</kbd> <kbd>J</kbd>) · 멈춤 <kbd>Esc</kbd><br>휴대폰·태블릿: 노트가 내려오는 줄을 손가락으로 톡!</div>
+  <div class="sync">소리와 노트가 안 맞으면 <button id="syncMinus">−</button><b id="syncVal">0 ms</b><button id="syncPlus">+</button></div>
+</div></div>
+
+<!-- 일시정지 -->
+<div class="screen" id="pauseScr"><div class="card" style="text-align:center">
+  <h1 style="margin-bottom:18px">잠깐 멈춤</h1>
+  <button class="go" id="resumeBtn">계속하기</button>
+  <div class="sub"><button id="retryBtn2">처음부터</button><button id="homeBtn2">곡 고르기</button></div>
+</div></div>
+
+<!-- 결과 -->
+<div class="screen" id="resultScr"><div class="card">
+  <div class="stars" id="rStars"></div>
+  <div class="grade" id="rGrade">A</div>
+  <div class="msg" id="rMsg"></div>
+  <div class="big"><span>점수</span><span id="rScore"></span></div>
+  <div class="big"><span>최대 콤보</span><span id="rCombo"></span></div>
+  <div class="big"><span>정확도</span><span id="rAcc"></span></div>
+  <div class="newbest" id="rBest"></div>
+  <div class="stats">
+    <div><b id="cP">0</b><span style="color:#d9a400">PERFECT</span></div>
+    <div><b id="cG">0</b><span style="color:#2aa98d">GREAT</span></div>
+    <div><b id="cO">0</b><span style="color:#3a8fe0">GOOD</span></div>
+    <div><b id="cM">0</b><span style="color:#999">MISS</span></div>
+  </div>
+  <button class="go" id="retryBtn">다시 하기</button>
+  <div class="sub"><button id="homeBtn">곡 고르기</button></div>
+</div></div>
+
+<script src="addr.js?v=2"></script>
+<script src="songs/bday.js?v=2"></script>
+<script src="songs/3j.js?v=2"></script>
+<script src="songs/gd.js?v=2"></script>
+<script src="songs/ad.js?v=2"></script>
+<script>
+(() => {
+  const LS = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+  const $ = id => document.getElementById(id);
+  const video = $('bg'), cv = $('cv'), ctx = cv.getContext('2d');
+  const COLORS = ['#ff7aa8', '#ffc94d', '#4fd1b5', '#6ab8ff'];
+  const KEYS = { d: 0, f: 1, j: 2, k: 3 };
+  const WIN = { perfect: 0.065, great: 0.115, good: 0.17 };   // 아이 기준으로 넉넉하게
+  const SPEED = { easy: 2.1, normal: 1.65, hard: 1.3 };       // 노트가 위에서 판정선까지 걸리는 초
+  const PTS = { perfect: 100, great: 70, good: 40, miss: 0 };
+
+  const songs = (window.SONGS || []);
+  let song = songs[0], level = LS.get('jr_lv') || 'easy';
+  let syncMs = +(LS.get('jr_sync') || 0);
+
+  // ---------- 시작 화면 ----------
+  function renderSongs() {
+    const box = $('songList'); box.innerHTML = '';
+    songs.forEach(s => {
+      const best = +(LS.get(`jr_best_${s.id}_${level}`) || 0);
+      const el = document.createElement('div');
+      el.className = 'song' + (s === song ? ' sel' : '');
+      el.innerHTML = `<img src="${s.thumb || ''}" alt="">
+        <div><b>${s.title}</b><span>${Math.floor(s.duration / 60)}:${String(Math.round(s.duration % 60)).padStart(2, '0')} · BPM ${Math.round(s.bpm)}</span>
+        <div class="best">${best ? '최고 ' + best.toLocaleString() + '점' : '&nbsp;'}</div></div>`;
+      el.onclick = () => { song = s; renderSongs(); };
+      box.appendChild(el);
+    });
+    [...$('lvList').children].forEach(b => b.classList.toggle('sel', b.dataset.lv === level));
+  }
+  $('lvList').onclick = e => { const b = e.target.closest('button'); if (!b) return; level = b.dataset.lv; LS.set('jr_lv', level); renderSongs(); };
+  const showSync = () => { $('syncVal').textContent = (syncMs > 0 ? '+' : '') + syncMs + ' ms'; LS.set('jr_sync', syncMs); };
+  $('syncMinus').onclick = () => { syncMs -= 20; showSync(); };
+  $('syncPlus').onclick = () => { syncMs += 20; showSync(); };
+  showSync(); renderSongs();
+  // PC 에서 열었을 때만 아이패드 접속 주소를 보여 준다
+  if (window.LAN_URL && /^(127\.0\.0\.1|localhost)$/.test(location.hostname)) {
+    const a = document.createElement('div'); a.className = 'help';
+    a.style.cssText = 'margin-top:8px;color:#c2477a;font-weight:600';
+    a.textContent = '아이패드 Safari 주소창에: ' + window.LAN_URL.replace('http://', '');
+    $('startScr').querySelector('.card').appendChild(a);
+  }
+
+  // ---------- 게임 상태 ----------
+  let notes = [], idx = 0, running = false, paused = false;
+  let score = 0, combo = 0, maxCombo = 0, cnt = {};
+  let lanes = 4, laneMap = [0, 1, 2, 3];
+  let fx = [];            // 판정 글자·빛 효과
+  let pressed = [0, 0, 0, 0];
+  let clockBase = 0, clockVid = 0;   // 부드러운 시계
+
+  function now() {
+    // video.currentTime 은 끊겨서 올라가므로 performance.now() 로 사이를 메운다
+    // 영상이 실제로 재생되기 시작하기 전(clockOk=false)에는 영상 시각을 그대로 쓴다.
+    // (예전 시계값이 남아 있으면 게임이 곡 중간으로 착각해 노트를 MISS 로 지워 버렸다)
+    if (!running || paused || video.paused || !clockOk) return video.currentTime + syncMs / 1000;
+    const t = clockVid + (performance.now() - clockBase) / 1000;
+    return t + syncMs / 1000;
+  }
+  video.addEventListener('timeupdate', () => {
+    const est = clockVid + (performance.now() - clockBase) / 1000;
+    if (Math.abs(est - video.currentTime) > 0.05) { clockVid = video.currentTime; clockBase = performance.now(); }
+  });
+  let clockOk = false;
+  video.addEventListener('playing', () => { clockVid = video.currentTime; clockBase = performance.now(); clockOk = true; });
+  ['seeking', 'waiting', 'pause'].forEach(ev => video.addEventListener(ev, () => { clockOk = false; }));
+
+  function start() {
+    lanes = level === 'easy' ? 2 : 4;
+    notes = song.charts[level].map(([t, l]) => ({ t, lane: level === 'easy' ? l - 1 : l, hit: null }));
+    idx = 0; score = 0; combo = 0; maxCombo = 0; fx = []; cnt = { perfect: 0, great: 0, good: 0, miss: 0 };
+    $('hudTitle').textContent = song.title; $('hudScore').textContent = '0';
+    ['startScr', 'resultScr', 'pauseScr'].forEach(s => $(s).classList.remove('on'));
+    $('hud').style.display = 'flex';
+    if (video.getAttribute('src') !== song.video) video.src = song.video;
+    video.muted = false; video.currentTime = 0;
+    clockOk = false; clockVid = 0; clockBase = performance.now(); pressed = [0, 0, 0, 0];
+    running = true; paused = false;
+    // 브라우저가 재생을 막으면(아이패드 등) 멈춤 화면을 띄워 '계속하기'를 누르게 한다
+    video.play().catch(() => { paused = true; $('pauseScr').classList.add('on'); });
+  }
+  function pause() { if (!running || paused) return; paused = true; video.pause(); $('pauseScr').classList.add('on'); }
+  function resume() { paused = false; $('pauseScr').classList.remove('on'); video.play(); }
+  function home() { running = false; paused = false; video.pause(); $('hud').style.display = 'none';
+    ['resultScr', 'pauseScr'].forEach(s => $(s).classList.remove('on')); $('startScr').classList.add('on'); renderSongs(); }
+  $('goBtn').onclick = start; $('retryBtn').onclick = start; $('retryBtn2').onclick = start;
+  $('resumeBtn').onclick = resume; $('homeBtn').onclick = home; $('homeBtn2').onclick = home; $('pauseBtn').onclick = pause;
+  video.addEventListener('ended', () => { if (running) finish(); });
+  // 영상을 못 불러오면 검은 화면에 멈추지 말고 시작 화면으로 돌아가 안내
+  video.addEventListener('error', () => {
+    if (!running) return;
+    home();
+    $('errMsg').textContent = '뮤직비디오를 불러오지 못했어요. 화면을 닫았다가 다시 열어 주세요.';
+  });
+
+  function judge(kind, lane) {
+    cnt[kind]++; score += PTS[kind] * (1 + Math.min(combo, 50) / 100);
+    if (kind === 'miss') combo = 0; else { combo++; maxCombo = Math.max(maxCombo, combo); }
+    $('hudScore').textContent = Math.round(score).toLocaleString();
+    fx.push({ kind, lane, t0: performance.now() });
+  }
+  function hit(lane) {
+    if (!running || paused) return;
+    pressed[lane] = performance.now();
+    const t = now();
+    let best = null, bd = 9;
+    for (let i = idx; i < notes.length && notes[i].t < t + WIN.good + 0.05; i++) {
+      const n = notes[i];
+      if (n.hit || n.lane !== lane) continue;
+      const d = Math.abs(n.t - t);
+      if (d < bd) { bd = d; best = n; }
+    }
+    if (!best || bd > WIN.good) return;               // 빈 곳을 친 건 감점하지 않음
+    best.hit = bd <= WIN.perfect ? 'perfect' : bd <= WIN.great ? 'great' : 'good';
+    judge(best.hit, lane);
+  }
+
+  // ---------- 입력: 키보드 ----------
+  addEventListener('keydown', e => {
+    if (e.repeat) return;
+    const k = e.key.toLowerCase();
+    if (k === 'escape' || k === ' ') { e.preventDefault(); if (paused) resume(); else pause(); return; }
+    if (!(k in KEYS)) return;
+    let lane = KEYS[k];
+    if (lanes === 2) { if (lane === 1) lane = 0; else if (lane === 2) lane = 1; else return; }
+    hit(lane);
+  });
+  // ---------- 입력: 터치·마우스 (여러 손가락) ----------
+  cv.addEventListener('pointerdown', e => {
+    const g = geom(); const x = e.clientX;
+    if (x < g.x0 - 30 || x > g.x0 + g.w + 30) return;
+    const lane = Math.max(0, Math.min(lanes - 1, Math.floor((x - g.x0) / g.lw)));
+    hit(lane);
+  });
+
+  // ---------- 그리기 ----------
+  let W = 0, H = 0, DPR = 1;
+  function resize() { DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); }
+  addEventListener('resize', resize); resize();
+  function geom() {
+    const lw = Math.min(110, (W * (W < 700 ? 0.94 : 0.5)) / lanes);
+    const w = lw * lanes, x0 = (W - w) / 2, hy = H - Math.max(110, H * 0.17);
+    return { lw, w, x0, hy };
+  }
+  function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
+  const LABEL = { perfect: ['PERFECT', '#ffd23f'], great: ['GREAT', '#4fd1b5'], good: ['GOOD', '#6ab8ff'], miss: ['MISS', '#bbb'] };
+
+  function frame() {
+    requestAnimationFrame(frame);
+    ctx.clearRect(0, 0, W, H);
+    if (!running) return;
+    const t = now(), g = geom(), sp = SPEED[level], nowMs = performance.now();
+    $('prog').style.width = (100 * Math.min(1, video.currentTime / song.duration)) + '%';
+
+    // 지나간 노트 = MISS
+    while (idx < notes.length && (notes[idx].hit || notes[idx].t < t - WIN.good)) {
+      if (!notes[idx].hit) { notes[idx].hit = 'miss'; judge('miss', notes[idx].lane); }
+      idx++;
+    }
+
+    // 줄 바탕
+    rr(g.x0, 0, g.w, H, 0); ctx.fillStyle = 'rgba(15,10,25,.42)'; ctx.fill();
+    for (let l = 0; l < lanes; l++) {
+      const c = COLORS[laneMap[lanes === 2 ? l + 1 : l]];
+      const glow = Math.max(0, 1 - (nowMs - pressed[l]) / 180);
+      if (glow > 0) {
+        const gr = ctx.createLinearGradient(0, g.hy, 0, g.hy - 260);
+        gr.addColorStop(0, c + 'aa'); gr.addColorStop(1, c + '00');
+        ctx.globalAlpha = glow; ctx.fillStyle = gr; ctx.fillRect(g.x0 + l * g.lw, g.hy - 260, g.lw, 260); ctx.globalAlpha = 1;
+      }
+      if (l) { ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(g.x0 + l * g.lw - 0.5, 0, 1, H); }
+    }
+    // 판정선과 누르는 자리
+    ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillRect(g.x0, g.hy - 2, g.w, 4);
+    const keyNames = lanes === 2 ? ['F', 'J'] : ['D', 'F', 'J', 'K'];
+    for (let l = 0; l < lanes; l++) {
+      const c = COLORS[lanes === 2 ? l + 1 : l], cx = g.x0 + l * g.lw + g.lw / 2;
+      const p = Math.max(0, 1 - (nowMs - pressed[l]) / 150);
+      ctx.beginPath(); ctx.arc(cx, g.hy, g.lw * 0.32 * (1 + p * 0.12), 0, 7);
+      ctx.fillStyle = p ? c : 'rgba(255,255,255,.14)'; ctx.fill();
+      ctx.lineWidth = 3; ctx.strokeStyle = c; ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.font = '800 14px system-ui'; ctx.textAlign = 'center';
+      if (W > 700) ctx.fillText(keyNames[l], cx, g.hy + g.lw * 0.32 + 22);
+    }
+    // 노트
+    for (let i = idx; i < notes.length; i++) {
+      const n = notes[i]; if (n.t - t > sp) break; if (n.hit) continue;
+      const y = g.hy - (n.t - t) / sp * g.hy;
+      const c = COLORS[lanes === 2 ? n.lane + 1 : n.lane], x = g.x0 + n.lane * g.lw;
+      const nh = Math.max(18, g.lw * 0.26);
+      ctx.shadowColor = c; ctx.shadowBlur = 14;
+      rr(x + 6, y - nh / 2, g.lw - 12, nh, nh / 2); ctx.fillStyle = c; ctx.fill();
+      ctx.shadowBlur = 0;
+      rr(x + 12, y - nh / 2 + 3, g.lw - 24, nh * 0.32, nh / 4); ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fill();
+    }
+    // 판정 글자 + 터지는 빛
+    fx = fx.filter(f => nowMs - f.t0 < 520);
+    for (const f of fx) {
+      const a = 1 - (nowMs - f.t0) / 520, cx = g.x0 + f.lane * g.lw + g.lw / 2;
+      if (f.kind !== 'miss') {
+        ctx.globalAlpha = a * 0.8; ctx.beginPath(); ctx.arc(cx, g.hy, g.lw * (0.35 + (1 - a) * 0.5), 0, 7);
+        ctx.lineWidth = 4; ctx.strokeStyle = LABEL[f.kind][1]; ctx.stroke();
+      }
+      ctx.globalAlpha = a;
+    }
+    const last = fx[fx.length - 1];
+    if (last) {
+      const a = 1 - (nowMs - last.t0) / 520;
+      ctx.globalAlpha = a; ctx.textAlign = 'center';
+      ctx.font = `900 ${Math.round(26 + 8 * a)}px system-ui`; ctx.fillStyle = LABEL[last.kind][1];
+      ctx.fillText(LABEL[last.kind][0], W / 2, g.hy - 150);
+    }
+    ctx.globalAlpha = 1;
+    if (combo >= 3) {
+      ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.font = '900 46px system-ui';
+      ctx.fillText(combo, W / 2, g.hy - 200);
+      ctx.font = '800 13px system-ui'; ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.fillText('COMBO', W / 2, g.hy - 182);
+    }
+  }
+  requestAnimationFrame(frame);
+
+  // ---------- 결과 ----------
+  function finish() {
+    running = false; $('hud').style.display = 'none';
+    while (idx < notes.length) { if (!notes[idx].hit) { notes[idx].hit = 'miss'; cnt.miss++; } idx++; }
+    const total = notes.length;
+    const acc = total ? (cnt.perfect + cnt.great * 0.7 + cnt.good * 0.4) / total : 0;
+    const grade = acc >= .95 ? 'S' : acc >= .85 ? 'A' : acc >= .7 ? 'B' : acc >= .5 ? 'C' : 'D';
+    const stars = acc >= .95 ? 3 : acc >= .75 ? 2 : acc >= .5 ? 1 : 0;
+    const msg = { S: '완벽해요! 리듬 천재 지우! 🎉', A: '정말 잘했어요! 👏', B: '좋아요! 조금만 더! 💪', C: '괜찮아요, 다시 해 볼까요? 🙂', D: '처음엔 다 그래요! 쉬움으로 연습해요 🌱' }[grade];
+    const sc = Math.round(score), key = `jr_best_${song.id}_${level}`, prev = +(LS.get(key) || 0);
+    if (sc > prev) LS.set(key, sc);
+    $('rGrade').textContent = grade; $('rMsg').textContent = msg;
+    $('rStars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+    $('rScore').textContent = sc.toLocaleString(); $('rCombo').textContent = maxCombo; $('rAcc').textContent = (acc * 100).toFixed(1) + '%';
+    $('rBest').textContent = sc > prev && prev ? '최고 기록 갱신!' : (prev ? '최고 기록 ' + prev.toLocaleString() + '점' : '');
+    $('cP').textContent = cnt.perfect; $('cG').textContent = cnt.great; $('cO').textContent = cnt.good; $('cM').textContent = cnt.miss;
+    $('resultScr').classList.add('on');
+  }
+
+  // 테스트용
+  window.__game = { start, finish, hit, get state() { return { running, idx, score, combo, cnt, t: now(), n: notes.length }; }, setSong(i) { song = songs[i]; }, setLevel(l) { level = l; } };
+})();
+</script>
+</body>
+</html>
