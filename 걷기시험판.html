@@ -535,7 +535,7 @@ body:has(.panel.open) #grPop,body:has(#mg.open) #grPop{top:auto;bottom:120px;fle
   .ch:active{transition:none}
   .pX{position:sticky;top:-6px;float:right;margin:-8px -10px 0 8px;z-index:4;width:40px;height:40px;border-radius:50%;background:linear-gradient(#e9775e,#c4472f);border:3px solid #5a3e26;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:inset 0 2px 0 #fff5,0 3px 0 #5a3e26;font-size:18px;transition:transform .12s}
   @media (hover:hover){.pX:hover,#actX:hover{transform:scale(1.1) rotate(90deg)}}#actX{transition:transform .15s}
-  #sndB{position:absolute;right:22px;top:164px;z-index:6;width:40px;height:40px;border-radius:50%;background:linear-gradient(#fffaf0,#f3e3c6);border:3px solid #5a3e26;display:flex;align-items:center;justify-content:center;font-size:19px;cursor:pointer;box-shadow:0 3px 0 #3b2a1c55;user-select:none}
+  #svB{position:absolute;right:22px;z-index:6;width:40px;height:40px;border-radius:50%;background:linear-gradient(#fffaf0,#f3e3c6);border:3px solid #5a3e26;display:flex;align-items:center;justify-content:center;font-size:19px;cursor:pointer;box-shadow:0 3px 0 #3b2a1c55;user-select:none}#svB b{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:1px;font:16px Jua,"Malgun Gothic";color:#5a3e26;text-shadow:0 0 3px #fff,0 0 3px #fff;pointer-events:none;white-space:nowrap}#sndB{position:absolute;right:22px;top:164px;z-index:6;width:40px;height:40px;border-radius:50%;background:linear-gradient(#fffaf0,#f3e3c6);border:3px solid #5a3e26;display:flex;align-items:center;justify-content:center;font-size:19px;cursor:pointer;box-shadow:0 3px 0 #3b2a1c55;user-select:none}
   .pbox{overflow-x:hidden}
   .confetti{position:fixed;top:-20px;width:10px;height:14px;z-index:70;pointer-events:none;border-radius:2px;animation:cfall var(--d) cubic-bezier(.3,.6,.6,1) forwards}
   @keyframes cfall{to{transform:translate(var(--x),110vh) rotate(var(--r))}}
@@ -1895,7 +1895,7 @@ addEventListener('unhandledrejection',e=>errNote(e.reason,'약속'));
       b.style.cssText='position:fixed;left:8px;top:50%;transform:translateY(-50%);z-index:9999;width:min(420px,44vw);max-height:46vh;overflow:hidden;background:rgba(255,250,240,.93);border:2px solid #b5532a;border-radius:10px;padding:6px 8px;font:13px/1.35 sans-serif;color:#3b2a1c;pointer-events:none;white-space:pre-wrap;word-break:break-all';document.body.appendChild(b);}
     b.textContent=`🐞 오류 수첩 ${ERRBOOK.length}가지`+(ERRBOOK.length?'\n'+ERRBOOK.slice().reverse().map(o=>`${o.t} [${o.at}] ×${o.n} ${o.w}: ${o.m}`).join('\n'):'\n오류 없음 ✓');}catch(_){}},2000);}
 // ===== 2026-12-09 아이패드 실기기 대비 (아이패드점검표 9~12회차)
-const PC_KEYS=['jw_save','jw_outfit','jw_comics','jw_art','jw_pics','jw_comic_draft','fbDiff','fbTut'];
+const PC_KEYS=['jw_save','jw_outfit','jw_comics','jw_art','jw_pics','jw_comic_draft','fbDiff','fbTut','jw_slots','jw_save_prev','jw_outfit_prev'];
 PC_KEYS.push('jr_lv','jr_sync',...['bday','3j','gd','ad'].flatMap(id=>[id,id+'_s']).flatMap(id=>['easy','normal','hard'].map(l=>`jr_best_${id}_${l}`)));   // 12-10 2차 WP-F(구조 b12·약속 C-7): 리듬게임 최고 점수도 백업
 // 9-1 사파리가 저장을 지웠으면(오래 안 열면 지워질 수 있음) 컴퓨터에 둔 한 부로 되살리기
 if(location.hash==='#pc'){window.PC_RESTORED=1;try{history.replaceState(null,'',location.pathname+location.search);}catch(_){}}   /* 12-11 6차 WP6-H(6-102): 사본으로 다시 열린 판 */
@@ -3571,7 +3571,7 @@ function hudSt(){const c=stClean(),e=stEnergy();gauge('stClean',c,'linear-gradie
 //     0이 되면 뛸 수 없고 느릿느릿 → 하루에 돌아다닐 수 있는 양을 정함
 function stEnergy(){return SV.energy==null?100:SV.energy;}
 function tire(n){if(n>0&&typeof stLevel==='function'&&SV.gr)n*=1-0.05*(stLevel('body')-1);const b=stEnergy();SV.energy=Math.max(0,Math.min(100,b-n));
-  if(n>0&&b>=25&&SV.energy<25)SFX('sigh'),toast('😓 체력이 얼마 안 남았어요… 간식을 먹거나 집에 가서 쉬어요');
+  if(n>0&&b>=25&&SV.energy<25)SFX('sigh'),toast('😓 체력이 얼마 안 남았어요… 위쪽 ⚡체력을 누르면 가방 간식을 먹어요');
   if(n>0&&b>0&&SV.energy<=0)SFX('sigh'),toast('😫 체력이 바닥났어요! 천천히 걸어서 집에 가요');hudSt();}
 function canPlay(messy){if(stEnergy()<=0){popSay({face:'😫',body:'너무 힘들어요… 집에 가서 쉬고 싶어요'});return false;}
   if(messy&&stClean()<30){popSay({face:'😖',body:'옷이 너무 꼬질꼬질해요! 집에 가서 씻고 와요'});return false;}return true;}
@@ -4032,7 +4032,7 @@ function confetti(n){setTimeout(()=>{if(SND.since()>350)SFX('win');},0);   // 12
   e.style.left=Math.random()*100+'vw';e.style.background=C[i%C.length];e.style.setProperty('--x',(Math.random()*160-80)+'px');e.style.setProperty('--r',(Math.random()*900-450)+'deg');
   e.style.setProperty('--d',(1.6+Math.random()*1.4)+'s');e.style.animationDelay=Math.random()*.4+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),3600);}}
 function chBtn(t,fn,off){const b=document.createElement('span');b.className='ch'+(off?' off':'');b.textContent=t;
-  b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();SFX('tap');fn();});return b;}
+  let _p=null;b.addEventListener('pointerdown',e=>{e.stopPropagation();if(!e.isTrusted||e.pointerType==='mouse'){e.preventDefault();SFX('tap');fn();return;}_p={x:e.clientX,y:e.clientY,id:e.pointerId};});b.addEventListener('pointermove',e=>{if(_p&&e.pointerId===_p.id&&Math.hypot(e.clientX-_p.x,e.clientY-_p.y)>12)_p=null;});b.addEventListener('pointercancel',()=>{_p=null;});b.addEventListener('pointerleave',e=>{if(_p&&e.pointerId===_p.id&&e.pointerType!=='touch')_p=null;});b.addEventListener('pointerup',e=>{e.stopPropagation();if(!_p||e.pointerId!==_p.id)return;const ok=Math.hypot(e.clientX-_p.x,e.clientY-_p.y)<=12;_p=null;if(ok){e.preventDefault();const t0=performance.now(),eat=ev=>{window.removeEventListener('click',eat,true);if(performance.now()-t0<400){ev.preventDefault();ev.stopPropagation();}};window.addEventListener('click',eat,true);setTimeout(()=>window.removeEventListener('click',eat,true),450);SFX('tap');fn();}});return b;}
 // 맨 앞 그림 글자(이모지)는 얼굴 배지로, '엄마:' 처럼 말하는 사람이 있으면 이름표로
 const WHO={'👩':'엄마','👨':'아빠','👵':'할머니','👴':'할아버지','👧':'친구','👦':'친구'};
 // 2026-12-07 사용자: 이모지 → 일러스트로 (캐주얼 게임 느낌). 파일이 생기는 대로 저절로 바뀜
@@ -6317,7 +6317,33 @@ addEventListener('load',()=>{
     x.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();SFX('tap');PX_CLOSE[id]();});bx.insertBefore(x,bx.firstChild);}
   document.querySelectorAll('.panel').forEach(pn=>{let was=pn.classList.contains('open');new MutationObserver(()=>{const o=pn.classList.contains('open');if(o&&!was)SFX('open');else if(!o&&was)SFX('close');was=o;}).observe(pn,{attributes:true,attributeFilter:['class']});});
   const sb=document.createElement('div');sb.id='sndB';const st=()=>sb.innerHTML=(SV&&SV.mute?'🔇':'🔊')+'<b>소리</b>';st();sb.title='소리 켜기/끄기';
-  sb.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();SV.mute=!SV.mute;save();st();SND.mute();SFX('tap');wpmSndTip(SV.mute);});document.getElementById('wrap').appendChild(sb);});
+  sb.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();SV.mute=!SV.mute;save();st();SND.mute();SFX('tap');wpmSndTip(SV.mute);});document.getElementById('wrap').appendChild(sb);const vb=document.createElement('div');vb.id='svB';vb.innerHTML='💾<b>저장</b>';vb.title='저장 · 새로 시작';const vp=()=>{vb.style.top=(sb.offsetTop+sb.offsetHeight+30)+'px';};vp();addEventListener('resize',()=>setTimeout(vp,50));vb.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();SFX('tap');wsSaveMenu();});document.getElementById('wrap').appendChild(vb);const hs=document.getElementById('hudSt');if(hs){hs.style.cursor='pointer';hs.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();SFX('tap');wsQuickEat();});}});
+/* 12-11 WP6S_5: 체력 바로 채우기 */
+function wsEat(id,from){if(from==='bag'){const i=SV.bag.indexOf(id);if(i<0)return;SV.bag.splice(i,1);}addTime(10);tire(-25);save();try{SFX('good');}catch(_){}toast(`😋 ${ITEMS[id].e} ${josa(ITEMS[id].n,'을','를')} 냠냠! 체력이 올라요 ⚡`);}
+function wsQuickEat(){if(typeof uiOpen==='function'&&uiOpen())return;const e=Math.round(stEnergy()),fd=[...new Set((SV.bag||[]).filter(i=>ITEMS[i]&&ITEMS[i].food))];
+  if(!fd.length){say(`⚡ 체력 ${e}/100\n🎒 가방에 바로 먹을 간식이 없어요.\n집 🧊 냉장고·🧺 식료품 선반에서 '😋 바로 먹기'를 하거나 간식을 챙겨요. 🪑 벤치에서 쉬어도 돼요.`);return;}
+  say(`⚡ 체력 ${e}/100 · 가방 간식을 먹을까요?`,[...fd.slice(0,6).map(id=>({t:`😋 ${ITEMS[id].e} ${ITEMS[id].n} 먹기`,fn:()=>wsEat(id,'bag')})),{t:'그만',def:1}]);}
+function wsT(m){m=m||0;const h=Math.floor(m/60)%24,mm=m%60;return `${h<12?'오전':'오후'} ${h%12||12}:${String(mm).padStart(2,'0')}`;}
+function wsSlots(){let a=[];try{a=JSON.parse(localStorage.getItem('jw_slots')||'[]');}catch(_){}if(!Array.isArray(a))a=[];while(a.length<5)a.push(null);return a.slice(0,5);}
+function wsSlotTx(i,x){return x?`${i+1}칸 · ${x.d||1}일째 ${wsT(x.m)} (${x.at||''})`:`${i+1}칸 · 비어 있음`;}
+function wsTest(){return /nosave/.test(location.search);}
+function wsSaveMenu(){if(typeof uiOpen==='function'&&uiOpen())return;let prev=null;try{prev=localStorage.getItem('jw_save_prev');}catch(_){}const S=wsSlots(),n=S.filter(Boolean).length;
+  const ch=[{t:'💾 칸에 저장하기',fn:wsSaveAsk},{t:`📂 불러오기 (${n}/5칸)`,fn:wsLoadAsk,off:!n},{t:'🔄 처음부터 새로 시작',fn:wsNewAsk}];
+  if(prev)ch.push({t:'🔙 바로 전 기록으로',fn:wsUndoAsk});ch.push({t:'그만',def:1});
+  say(`💾 저장\n게임은 저절로 이어서 저장돼요 (지금 ${SV.day||1}일째 ${wsT(SV.min)}).\n칸에 저장해 두면 언제든 그때로 돌아갈 수 있어요 (5칸까지).${wsTest()?'\n⚠️ 지금은 시험 모드(nosave)라 저장되지 않아요.':''}`,ch);}
+function wsSaveAsk(){const S=wsSlots();say('💾 어느 칸에 저장할까요?',[...S.map((x,i)=>({t:(x?'📝 ':'➕ ')+wsSlotTx(i,x),fn:()=>x?say(`📝 ${i+1}칸에는 이미 ${x.d||1}일째 기록이 있어요. 지금 기록으로 바꿀까요?`,[{t:'네, 바꿀래요',fn:()=>wsSaveTo(i)},{t:'아니요',def:1}]):wsSaveTo(i)})),{t:'그만',def:1}]);}
+function wsSaveTo(i){try{save();const S=wsSlots(),d=new Date();S[i]={d:SV.day||1,m:SV.min||0,at:`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`,s:localStorage.getItem('jw_save'),o:localStorage.getItem('jw_outfit')};
+    localStorage.setItem('jw_slots',JSON.stringify(S));}catch(e){toast('저장 공간이 꽉 차서 칸에 저장하지 못했어요');return;}
+  toast(wsTest()?'시험 모드(nosave)라 저장되지 않아요':`💾 ${i+1}칸에 저장했어요!`);}
+function wsKeepNow(){save();const s=localStorage.getItem('jw_save'),o=localStorage.getItem('jw_outfit');if(s!=null)localStorage.setItem('jw_save_prev',s);if(o!=null)localStorage.setItem('jw_outfit_prev',o);else localStorage.removeItem('jw_outfit_prev');}
+function wsLoadAsk(){const S=wsSlots();say('📂 어느 칸으로 돌아갈까요?',[...S.map((x,i)=>({t:'📂 '+wsSlotTx(i,x),off:!x,fn:()=>{if(!x)return;say(`📂 ${i+1}칸(${x.d||1}일째 ${wsT(x.m)})으로 돌아갈까요?\n지금 기록은 '바로 전 기록'으로 하나 남겨 둬요.`,[{t:'네, 돌아갈래요',fn:()=>wsLoadGo(x)},{t:'아니요',def:1}]);}})),{t:'그만',def:1}]);}
+function wsLoadGo(x){try{wsKeepNow();localStorage.setItem('jw_save',x.s||'{}');if(x.o!=null)localStorage.setItem('jw_outfit',x.o);else localStorage.removeItem('jw_outfit');}catch(e){toast('불러오지 못했어요');return;}Storage.prototype.setItem=function(){};location.reload();}
+function wsNewAsk(){say('🔄 정말 처음부터 새로 시작할까요?\n지금 기록은 \'바로 전 기록\'으로 하나 남겨 둬서 되돌릴 수 있어요.\n(저장한 칸 · 그린 그림 · 만화는 그대로 남아요)',[{t:'네, 새로 시작할래요',fn:()=>say('🔄 한 번 더 확인해요. 정말 1일째부터 다시 할까요?',[{t:'네, 처음부터!',fn:wsNewGo},{t:'아니요',def:1}])},{t:'아니요',def:1}]);}
+function wsNewGo(){try{wsKeepNow();localStorage.setItem('jw_save','{}');localStorage.removeItem('jw_outfit');}catch(e){toast('저장 공간이 꽉 차서 새로 시작하지 못했어요');return;}Storage.prototype.setItem=function(){};location.reload();}
+function wsUndoAsk(){say('🔙 바로 전 기록으로 되돌릴까요?\n지금 기록과 바로 전 기록이 서로 자리를 바꿔요.',[{t:'네, 되돌릴래요',fn:()=>{try{save();const s=localStorage.getItem('jw_save'),o=localStorage.getItem('jw_outfit'),ps=localStorage.getItem('jw_save_prev'),po=localStorage.getItem('jw_outfit_prev');if(ps==null)return;
+    localStorage.setItem('jw_save',ps);if(po!=null)localStorage.setItem('jw_outfit',po);else localStorage.removeItem('jw_outfit');if(s!=null)localStorage.setItem('jw_save_prev',s);if(o!=null)localStorage.setItem('jw_outfit_prev',o);else localStorage.removeItem('jw_outfit_prev');}catch(e){toast('되돌리지 못했어요');return;}
+    Storage.prototype.setItem=function(){};location.reload();}},{t:'아니요',def:1}]);}
+
 document.addEventListener('pointerdown',e=>{const c=e.target.closest&&e.target.closest('#todoInfo .tdc');if(!c)return;const i=[...c.parentNode.children].indexOf(c);   // 12-09 할 일 창 칸 누르면 바로 열기
   if(typeof openBook!=='function'){if(i===1){e.preventDefault();closeTodo();openDex();}return;}   /* 12-10 2차 WP-A: 앞문 4칸 */
   if(i===1){e.preventDefault();closeTodo();petOpenUI();}else if(i===2){e.preventDefault();closeTodo();openBook();}
@@ -8186,7 +8212,7 @@ function legoDone(){if(LG)LG.doneT=performance.now();
 
 function storeMenu(title,ids){
   useTool('bag');
-  say(`${title} (가방 ${SV.bag.length}/${BAG_N})${frMemo()}`,[...ids.map(id=>({t:`${ITEMS[id].e} ${ITEMS[id].n}`,fn:()=>{
+  const _fd=ids.filter(id=>ITEMS[id]&&ITEMS[id].food);say(`${title} (가방 ${SV.bag.length}/${BAG_N})${frMemo()}`,[...(_fd.length?[{t:'😋 바로 먹기 (체력 ⚡)',fn:()=>say('😋 무엇을 먹을까요?',[..._fd.map(id=>({t:`${ITEMS[id].e} ${ITEMS[id].n}`,fn:()=>{wsEat(id);storeMenu(title,ids);}})),{t:'그만',def:1}])}]:[]),...ids.map(id=>({t:`${ITEMS[id].e} ${ITEMS[id].n}`,fn:()=>{
     if(addItem(id)){const sn=(SV.todo||[]).some(t=>t.id==='snack'&&!t.done)&&!ITEMS[id].food;   /* WP1: 간식 할 일 중에 햄 같은 요리 재료를 담으면 이유를 알려 줌 */
       toast(sn?`${ITEMS[id].e} ${josa(ITEMS[id].n,'은','는')} 요리 재료예요! 간식은 🍎 사과·🍓 딸기·🍌 바나나·🍪 쿠키처럼 바로 먹는 걸로 챙겨요`:`${ITEMS[id].e} ${josa(ITEMS[id].n,'을','를')} 가방에 넣었어요`);storeMenu(title,ids);}}})),{t:'그만'}]);}
 function drawPic(){addTime(30);doTodo('draw');grow('draw',0.6);
@@ -15506,7 +15532,7 @@ body.wpcPad #btnA,body.wpcPad #btnBag{translate:0 var(--wpcDy,0px)}
 #mg.full #mgM.wpcCardL ~ #padFin:not(.s1bot){left:calc(4% + min(280px,25%))!important}
 </style>`);
 const SPL={back:0};
-function spBackSet(){try{if(SPL.back&&MG&&['swim','vb','fit'].includes(MG.type)&&!MG.onClose)MG.onClose=()=>{SPL.back=0;setTimeout(()=>{if(!mgOpen&&!document.getElementById('lgG'))spLobby();},250);};}catch(_){}}
+function spBackSet(){try{if(SPL.back&&MG&&['swim','vb','fit'].includes(MG.type)&&!MG.onClose)MG.onClose=()=>{SPL.back=0;try{if(!mgOpen&&!document.getElementById('lgG'))spLobby();}catch(e){console.warn(e);}};}catch(_){}}
 {const _s=swStart;swStart=function(){const r=_s.apply(this,arguments);spBackSet();return r;};}
 {const _v=vbStart;vbStart=function(){const r=_v.apply(this,arguments);spBackSet();return r;};}
 /* 12-10 4차 WP-I1(기획검토3 ③-13 · WP-C 끝남): 연습 끝 카드가 가운데라 점수판 숫자 윗부분을 가리던 것 → 시합 끝과 같이 'wpcCardL'(왼쪽). 단추(padFin)는 그대로 아래 가운데 */
@@ -15530,17 +15556,17 @@ function spLobby(){try{teeApply();}catch(_){}const G=lgOpen('🏟️ 동네 스�
     if(typeof spTeeUI==='function')G.btn('🎽 운동복',()=>spTeeUI(G,ft),'wpcTee');};
   // 메달 칸을 누르면: 그 종목 메달 세 자리와 조건
   const tip=k=>{const m=medalList().find(x=>x.id===k);if(!m)return;G.ft.innerHTML=`<div class="card"><b>${m.ico} ${m.nm}</b>${m.best!=null?`  🏆 ${m.bestTxt}`:''}\n${m.slots.map(s=>`${s.got?s.md:'⚪'} ${s.nm} — ${s.t}${s.got?' ✅':''}`).join('\n')}</div>`;
-    if(typeof openBook==='function')G.btn('📒 수첩에서 보기',()=>{G.close();try{openBook('rec');const _spT=setInterval(()=>{if(!dexOpen){clearInterval(_spT);setTimeout(()=>{try{if(!uiOpen()&&!mgOpen)spLobby();}catch(_){}},150);}},200);}catch(e){console.warn(e);}});G.btn('↩ 돌아가기',ft,'go');};
+    if(typeof openBook==='function')G.btn('📒 수첩에서 보기',()=>{G.close();try{openBook('rec');const _spT=setInterval(()=>{if(!dexOpen){clearInterval(_spT);try{if(!uiOpen()&&!mgOpen)spLobby();}catch(_){}}},40);}catch(e){console.warn(e);}});G.btn('↩ 돌아가기',ft,'go');};
   // 📮 도윤이 도전장 받기: 💪 오늘 도전 / 🔥 기록 깨기 (구조 TOP3 ③ — 아이가 스스로 고름)
   const pick=()=>{const C=chalToday(),k=C.k,fg=chalFire(k);G.ft.innerHTML=`<div class="card">👦 도윤: "오늘은 ${CHAL_NM[k]} 도전! 어떻게 할래?"${['swim','vb','jr'].includes(k)?'':`\n📍 ${CHAL[k].where}에서 해요`}</div>`;
     const done=f=>{chalTake(f);ft();const d=G.ft.querySelector('.mdD');if(d)d.insertAdjacentHTML('beforeend',`<br>👦 도윤: "좋아! ${f?'네 기록 깨기, 기대할게!':'기다릴게!'}"`);};
     G.btn('💪 '+CHAL[k].txt(C.goal),()=>done(0),'go');if(fg!=null)G.btn('🔥 '+CHAL_F[k].ft(fg),()=>done(1));G.btn('↩ 다음에',ft);};
   ft();
-  wpcShelf(()=>{if(typeof openBook==='function'){G.close();try{openBook('rec');const _spT=setInterval(()=>{if(!dexOpen){clearInterval(_spT);setTimeout(()=>{try{if(!uiOpen()&&!mgOpen)spLobby();}catch(_){}},150);}},200);}catch(e){console.warn(e);}}else tip(MEDAL_K[0]);});   /* 12-10 2차 WP-C: 로비 트로피 선반 */
+  wpcShelf(()=>{if(typeof openBook==='function'){G.close();try{openBook('rec');const _spT=setInterval(()=>{if(!dexOpen){clearInterval(_spT);try{if(!uiOpen()&&!mgOpen)spLobby();}catch(_){}}},40);}catch(e){console.warn(e);}}else tip(MEDAL_K[0]);});   /* 12-10 2차 WP-C: 로비 트로피 선반 */
   let M={s:1,ox:0,oy:0},hov=-1;
   G.cv.addEventListener('pointerdown',e=>{e.preventDefault();const r=G.cv.getBoundingClientRect(),x=(e.clientX-r.left-M.ox)/M.s,y=(e.clientY-r.top-M.oy)/M.s;
     const i=DOORS.findIndex(d=>x>=d.r[0]&&x<=d.r[2]&&y>=d.r[1]&&y<=d.r[3]);if(i>=0)go(DOORS[i]);
-    else if(x>=1360&&y>=300&&y<=760){SFX('tap');if(typeof openBook==='function'){G.close();try{openBook('rec');const _spT=setInterval(()=>{if(!dexOpen){clearInterval(_spT);setTimeout(()=>{try{if(!uiOpen()&&!mgOpen)spLobby();}catch(_){}},150);}},200);}catch(e){console.warn(e);}}else tip(MEDAL_K[0]);}   /* 트로피 장식장 → 메달 */
+    else if(x>=1360&&y>=300&&y<=760){SFX('tap');if(typeof openBook==='function'){G.close();try{openBook('rec');const _spT=setInterval(()=>{if(!dexOpen){clearInterval(_spT);try{if(!uiOpen()&&!mgOpen)spLobby();}catch(_){}}},40);}catch(e){console.warn(e);}}else tip(MEDAL_K[0]);}   /* 트로피 장식장 → 메달 */
     else if(x>540&&x<1070&&y>560&&y<820)toast('🛎️ 안내 선생님: "오늘도 즐겁게 운동해요! 물 자주 마시기!"');});
   G.loop(now=>{const {g,W,H}=G;M=lgCover(g,SPIM.lobby,W,H);const t=now/1000;
     /* 12-10 4차 WP-I1(후속 44): 이름표 앞 이모지를 수채 아이콘 그림으로(icoDraw). 그림이 아직 없으면 예전처럼 글자 한 줄 */
