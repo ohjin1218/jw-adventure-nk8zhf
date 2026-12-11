@@ -908,5 +908,20 @@
   "id": "bagunicorn",
   "part": "bag",
   "name": "유니콘 가방"
+ },
+ {
+  "id": "skysweat",
+  "part": "top",
+  "name": "파란 맨투맨"
+ },
+ {
+  "id": "mintsneak",
+  "part": "shoes",
+  "name": "민트 운동화"
+ },
+ {
+  "id": "pinkbeanie",
+  "part": "head",
+  "name": "분홍 털모자"
  }
 ]
