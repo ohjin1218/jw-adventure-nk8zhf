@@ -2899,11 +2899,21 @@ function jwSitPose(img,face,dir,opt){const key='_sp'+face+(dir>0?'R':'L')+(opt||
     px.putImageData(id,0,0);if(FB){const H2=FB-hs;x.save();x.translate(E,hs);x.transform(1,0,SK/H2,1,0,0);x.drawImage(p,0,hs,iw,rr-hs+3,0,0,iw,H2);x.restore();}   // 긴 치마: 허리에서 발목 위까지, 아래가 무릎 쪽으로 기울어 덮음
     else x.drawImage(p,0,hs,iw,rr-hs+3,E+cx*(1-SX),hs,iw*SX,(rr-hs+3)*(face==='side'?0.55:0.42));}   // 옆모습: 치마는 무릎 위에서 조금 오므려 무릎이 치마 밖으로
   return img[key]={c,ax:E+cx,ay:face==='side'?AY:hs};}
+/* 12-11 6차 WP6BC: 벤치에 앉은 앞모습 — jwSitPose 앞모습을 받아, 무릎 아래(정강이·신발)를 세로 0.6 으로 줄여 발이 땅에서 살짝 뜨게 하고,
+   허벅지·정강이를 벤치가 향한 쪽(dir: 1 = 오른쪽 아래, -1 = 왼쪽 아래)으로 기울여 몸이 벤치와 같은 쪽을 보는 느낌. 윗몸은 그대로 */
+function jwBenchPose(img,dir){const key='_bp'+dir;if(img[key])return img[key];
+  const SP=jwSitPose(img,'front',-1),c0=SP.c,W=c0.width,H=c0.height,hs=img._hip||Math.round(H*0.68),B=img._nt||img;
+  let bot=hs+1;{const g=document.createElement('canvas');g.width=img.width;g.height=img.height;const gx=g.getContext('2d',{willReadFrequently:true});gx.drawImage(B,0,0);const d=gx.getImageData(0,0,g.width,g.height).data;for(let i=3;i<d.length;i+=4)if(d[i]>128)bot=Math.max(bot,(i/4/g.width)|0);}
+  const ky=hs+Math.round(Math.round(hs+0.46*(bot-hs)-hs)*0.32),SV=0.6,SH=0.3*dir,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');   // ky: 앉은 그림의 무릎 줄(jwSitPose 앞모습과 같은 셈)
+  x.save();x.translate(0,ky);x.transform(1,0,SH,SV,0,0);x.drawImage(c0,0,ky,W,H-ky,0,0,W,H-ky);x.restore();   // 무릎 아래: 짧게 + 기울임
+  x.save();x.beginPath();x.rect(0,hs,W,ky-hs+1);x.clip();x.translate(0,hs);x.transform(1,0,SH*0.5,1,0,0);x.drawImage(c0,0,hs,W,H-hs,0,0,W,H-hs);x.restore();   // 허벅지 띠: 반만 기울여 무릎과 이어지게
+  x.drawImage(c0,0,0,W,hs+1,0,0,W,hs+1);   // 엉덩이 위 윗몸은 그대로
+  return img[key]={c,ax:SP.ax,ay:SP.ay};}
 function jwSitDraw(){const o=JW_SIT.o,bi=spr(o.k),back=o.k==='bench_back',img=back?(JWO.back||JW.back):(JWO.front||JW.front);
   if(!bi.complete||!bi.naturalWidth||!img||!(img instanceof HTMLCanvasElement)&&(!img.complete||!img.naturalWidth))return false;
   const bw=SPR[o.k].w*((DG.id==='world'&&WSC[o.k])||1),bh=bw*bi.naturalHeight/bi.naturalWidth,k=JW_H/240,iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,w=iw*k,h=ih*k,
     hs=img._hip||Math.round(ih*0.68),hd=h*hs/ih,sx=o.x+(back?0:(o.flip?1:-1)*bw*0.03),hy=o.y-bh*(back?0.52:0.42),br=1+Math.sin(P.idleT)*0.01,B=img._nt||img;   /* 6차 WP6OV: 엉덩이 줄은 모자·도구와 상관없이 같은 자리(_hip) · 몸은 도구·가방을 뺀 그림(_nt) */
-  if(!back){const SP=jwSitPose(img,'front',-1);ctx.drawImage(SP.c,sx-w/2-(SP.ax-(img._cx||iw/2))*k,hy-SP.ay*k,SP.c.width*k,SP.c.height*k);if(img._tl)ctx.drawImage(img._tl,sx-w/2,hy-hd,w,h);}   /* 12-11 6차 WP6JA: 무릎을 굽혀 앉은 그림(jwSitPose) — 도구는 손에 붙은 그대로 */
+  if(!back){const SP=jwBenchPose(img,o.flip?-1:1);ctx.drawImage(SP.c,sx-w/2-(SP.ax-(img._cx||iw/2))*k,hy-SP.ay*k,SP.c.width*k,SP.c.height*k);if(img._tl)ctx.drawImage(img._tl,sx-w/2,hy-hd,w,h);}   /* 12-11 6차 WP6JA: 무릎을 굽혀 앉은 그림(jwSitPose) — 도구는 손에 붙은 그대로 */
   else{ctx.save();ctx.translate(sx,hy);ctx.scale(1,br);ctx.drawImage(B,0,0,iw,hs+1,-w/2,-hd,w,hd+1);if(img._tl)ctx.drawImage(img._tl,-w/2,-hd,w,h);ctx.restore();   /* 6차 WP6OV: 도구·가방은 손·몸에 붙은 그대로(납작해지지 않게) — 등 보이는 벤치는 아래 벤치 그림이 덮음 */}
   if(back)dgSpr(o.k,o.x,o.y,o.flip);
   if(performance.now()-JW_SIT.t<3500){const a=Math.min(1,(3500-(performance.now()-JW_SIT.t))/500);ctx.save();ctx.globalAlpha=a;ctx.font='15px Jua,"Malgun Gothic"';ctx.textAlign='center';
@@ -2913,16 +2923,17 @@ function jwSitDraw(){const o=JW_SIT.o,bi=spr(o.k),back=o.k==='bench_back',img=ba
    자리는 놀이기구 그림에서 잰 값: 시소 왼쪽 파란 의자 윗면(받침점에서 가로 -0.41w·아래 +0.09h, 시소와 같이 기울어짐),
    무당벌레 등 꼭대기(가로 +0.07w·바닥에서 0.86h 위, 머리 쪽을 봄), 그네 왼쪽 판 윗면(고리 0.365w·0.115h 에서 줄 길이 0.55h).
    옆모습은 치마·윗옷 밑단까지 윗몸과 한 덩어리로 그려 치마가 의자 위로 덮이고, 그 아래 다리만 짧게. 손 도구는 숨기고 가방은 그대로 */
-const SWG={x0:0.265,x1:0.475,y0:0.115,y1:0.74,px:0.365,seat:0.665,amp:0.5};   // amp: 그림에서 흔드는 각도 = 탈 때 각도의 절반(전부 흔들면 판이 왼쪽 기둥을 뚫고 지나감)   // 그네 그림의 왼쪽 그네(줄+판) 네모와 고리·판 자리(그림 비율)
+const SWG={x0:0.265,x1:0.475,y0:0.115,y1:0.74,px:0.365,seat:0.665,amp:1,sk:0.12,tl:0.09};   // 12-11 6차 WP6SW: 그네는 앞뒤(화면 안쪽·바깥쪽)로 흔들어요 — amp 탈 때 각도 그대로, sk 앞으로 오면 커지는 정도, tl 앞으로 오면 판이 내려와 보이는 정도   // 그네 그림의 왼쪽 그네(줄+판) 네모와 고리·판 자리(그림 비율)
+function swgKV(a){const t=(a||0)*SWG.amp,s=Math.sin(t),c=Math.cos(t),k=1+SWG.sk*s;return [k,k*c+SWG.tl*s];}   /* 12-11 6차 WP6SW: 앞뒤 각도 → [판·지우 크기 k, 줄 세로 비율 v]. 가운데(0)는 [1,1] = 원래 그림 그대로. 앞으로(+) 커지고 판이 살짝 올라옴, 뒤로(-) 작아지고 판이 더 올라감 */
 function jwRideSit(){try{const R=RIDE;if(!R||!DG||!R.o)return false;const kd=R.kind;if(kd!=='seesaw'&&kd!=='swing'&&kd!=='ladybug')return false;
-  const o=R.o,sw=SPR[o.k].w,sh=sprH(o.k),a=R.a||0,c=Math.cos(a),s=Math.sin(a);let hx,hy,face='side',dir=1,rot=0;
+  const o=R.o,sw=SPR[o.k].w,sh=sprH(o.k),a=R.a||0,c=Math.cos(a),s=Math.sin(a);let hx,hy,face='side',dir=1,rot=0,sc=1;
   if(kd==='seesaw'){const lx=-0.41*sw,ly=0.09*sh;hx=o.x+lx*c-ly*s;hy=o.y-0.35*sh+lx*s+ly*c;}
   else if(kd==='ladybug'){const lx=(o.flip?-1:1)*0.07*sw,ly=-0.86*sh;hx=o.x+lx*c-ly*s;hy=o.y+lx*s+ly*c;dir=o.flip?1:-1;rot=a;}
-  else{const L=(SWG.seat-SWG.y0)*sh,b=a*SWG.amp;hx=o.x+(SWG.px-0.5)*sw+Math.sin(b)*L;hy=o.y-sh+SWG.y0*sh+Math.cos(b)*L;face='front';rot=-b;}
+  else{const L=(SWG.seat-SWG.y0)*sh,KV=swgKV(a);hx=o.x+(SWG.px-0.5)*sw;hy=o.y-sh+SWG.y0*sh+KV[1]*L;face='front';sc=KV[0];}   /* 12-11 6차 WP6SW: 앞뒤 흔들기 — 판 높이·크기만 바뀜 */
   const SR=face==='side'&&dir>0&&JWO.sideR,img=SR||JWO[face];if(!(img instanceof HTMLCanvasElement))return false;
   const k=JW_H/240,iw=img.width,ih=img.height,w=iw*k,h=ih*k,hs=img._hip||Math.round(ih*0.68),hd=h*hs/ih,B=img._nt||img,cx=(img._cx||iw/2)*k,
     cut=face==='side'&&(img._rr||0)-hs<0.5*(ih-hs)?Math.max(hs,img._rr||0):hs,   /* 짧은 치마·윗옷은 밑단까지 윗몸과 한 덩어리, 긴 치마는 엉덩이에서 접어 다리와 함께 앞으로(서 있는 것처럼 바닥까지 늘어지지 않게) */ex=(cut-hs)*k,lf=kd==='ladybug'?0.85:kd==='seesaw'?0.75:0.62,fl=face==='side'&&dir>0&&!SR?-1:1,br=1+Math.sin(P.idleT)*0.01;
-  ctx.save();ctx.translate(hx,hy);ctx.rotate(rot);ctx.scale(fl,1);
+  ctx.save();ctx.translate(hx,hy);ctx.rotate(rot);ctx.scale(fl*sc,sc);
   {const SP=jwSitPose(img,face,SR?1:-1,kd==='ladybug'?'tuck':'');ctx.drawImage(SP.c,-SP.ax*k,-SP.ay*k,SP.c.width*k,SP.c.height*k);if(img._tb)ctx.drawImage(img._tb,-cx,-SP.ay*k,w,h);}   /* 12-11 6차 WP6JA: 무릎을 굽혀 앉은 그림 — 옆모습은 허벅지 밑이 의자 윗면에, 앞모습(그네)은 엉덩이 줄이 판에. 가방만 그대로 */
   ctx.restore();return true;}catch(_){return false;}}
 var PROMPT=null,PROMPT_S=null,PROMPT_T=0;
@@ -3100,8 +3111,8 @@ function clLayers(){
   if(outfit.bag)L.push(d+'bag_'+outfit.bag);           // 가방은 옷 위, 머리 장식 아래
   if(d&&HOOD_TOPS.includes(outfit.top))L.push('back/hairover');   /* 12-10 그림따기 4차: 옷장 뒷모습(가방 칸)도 후드 위로 머리 */
   if(outfit.head)L.push(d+'head_'+outfit.head);
-  if(outfit.tool)L.push(d+'tool_'+outfit.tool);          // 도구 먼저
-  if(!d)L.push(outfit.top?'hands_'+outfit.top:'hands_none');  // 손은 맨 위 (치마 앞으로) — 12-11 6차 WP6JA: 도구 위로 올려 손가락이 손잡이를 감싸 쥐게(꼬치·국자·붓·손전등이 손가락 위로 지나가던 것)
+  if(!d)L.push(outfit.top?'hands_'+outfit.top:'hands_none');  // 손은 맨 위 (치마 앞으로)
+  if(outfit.tool)L.push(d+'tool_'+outfit.tool);          // 도구는 손에 들었으니 손보다도 위
   return L;
 }
 function clDraw(){
@@ -10208,7 +10219,19 @@ function dgLights(vx0,vy0,vx1,vy1){const L=[],m=DT*6;
   const fl=outfit.tool==='toolflash';L.push({x:P.x,y:P.y-30,r:fl?DT*5:DT*2.1,warm:fl?0.8:0});
   return L;}
 /* 12-11 6차 WP6-W(6-70): 밤 동네 창 불빛 — 건물 그림에서 미리 찾은 유리 창 자리에 노란 불 */
-const NWIN={"antique":[0,[[72,148,54,68]]],"apt":[0,[[37,117,47,47],[133,114,56,46],[239,118,47,48],[37,200,47,47],[133,200,56,47],[239,200,46,48],[37,284,47,45],[239,284,44,45]]],"bakery":[0,[[55,192,78,54],[220,192,74,54]]],"cottage":[0,[[58,180,24,44],[171,208,29,44]]],"flower":[0,[[56,182,68,30],[207,182,66,30]]],"h10":[0,[[46,105,38,35],[183,131,48,41],[59,174,36,22],[196,203,37,27]]],"h11":[0,[[57,117,22,44],[126,129,22,44],[94,224,21,42],[138,234,22,44]]],"h13":[0,[[89,108,29,46],[165,108,30,46],[242,108,30,46],[89,205,29,40],[242,205,30,40]]],"h15":[0,[[83,124,44,66,1],[276,136,28,54,1],[321,136,28,54,1],[198,75,19,24,1]]],"h17":[0,[[72,98,25,42],[157,98,27,42],[256,98,28,42],[343,98,26,42],[71,190,26,35],[343,190,26,35]]],"h18":[0,[[73,168,26,28],[154,168,25,28],[311,158,41,46],[291,160,10,42],[360,160,9,42]]],"h19":[0,[[191,115,29,42],[52,230,31,49],[328,230,32,49]]],"h22":[0,[[54,74,70,55],[186,53,43,75],[273,110,100,120]]],"h23":[0,[[107,107,24,43],[214,107,24,43],[78,208,26,43],[241,208,27,43]]],"h24":[0,[[63,161,63,54],[252,161,68,54],[175,67,36,36,2]]],"h26":[0,[[174,93,33,44],[71,213,60,42],[253,213,60,42]]],"h27":[0,[[75,140,42,48],[277,140,42,48],[184,141,26,22],[163,68,66,24],[76,244,42,44],[277,244,42,44]]],"h29":[0,[[156,82,80,78,2],[72,233,56,60],[264,233,61,60]]],"h3":[0,[[50,135,23,42],[111,135,22,42],[189,135,22,42],[266,135,22,42],[326,135,22,42],[50,219,23,43],[111,219,22,43],[266,219,22,43],[326,219,22,43]]],"h30":[0,[[181,127,31,55],[298,83,19,31],[74,241,52,54],[276,241,53,54]]],"h31":[0,[[118,91,16,49],[70,196,30,74]]],"h32":[0,[[80,147,42,46],[285,147,43,46]]],"h33":[0,[[79,159,67,72],[282,165,59,56]]],"h34":[0,[[77,162,53,58],[269,162,52,58]]],"h35":[0,[[83,53,22,42],[180,53,22,42],[277,53,22,42],[81,170,30,56],[273,170,29,56]]],"h36":[0,[[76,103,34,54],[290,103,34,54],[73,202,40,58],[289,202,37,58]]],"h37":[0,[[219,168,105,33]]],"h38":[0,[[103,113,32,41],[270,113,35,41]]],"h4":[0,[[210,97,22,30],[108,169,34,38],[305,169,29,38]]],"h40":[0,[[185,100,29,34],[81,178,41,51],[275,178,43,51]]],"h41":[0,[[218,88,39,37],[128,210,38,43],[309,210,37,43]]],"h42":[0,[[75,136,42,53],[239,136,43,53],[163,141,29,33]]],"h6":[0,[[73,154,53,35],[207,147,28,35],[314,147,32,35],[73,244,53,41],[303,224,49,43]]],"h7":[0,[[59,178,27,48],[99,182,14,42],[240,189,22,40],[88,91,13,33]]],"h8":[0,[[174,85,19,40],[80,165,17,32],[124,165,17,32]]],"house":[0,[[77,131,27,36],[167,128,28,38],[258,131,28,36],[74,224,46,28],[241,224,46,28]]],"library":[0,[[50,172,31,54],[274,172,33,54]]],"sports":[0,[[95,206,200,168],[753,209,388,165]]],"twin":[0,[[36,134,13,36],[75,138,14,37],[149,149,15,38],[194,159,15,38],[33,204,30,43],[178,235,36,49]]],"vet":[0,[[50,170,66,50],[209,170,65,50],[145,176,35,30]]]};   /* 12-11 6차 WP6MV: 건물 그림마다 눈으로 다시 잰 창 자리 [x,y,가로,세로,(1 둥근 위·2 동그라미)] — 앞 판은 자동으로 찾아 지붕·문·창 조각에 불이 켜졌어요 */
+const NWIN={"antique":[0,[[72,148,54,68]]],"apt":[0,[[37,117,47,47],[133,114,56,46],[239,118,47,48],[37,200,47,47],[133,200,56,47],[239,200,46,48],[37,284,47,45],[239,284,44,45]]],"bakery":[0,[[55,192,78,54],[220,192,74,54]]],"cottage":[0,[[58,180,24,44],[171,208,29,44]]],"flower":[0,[[56,182,68,30],[207,182,66,30]]],"h10":[0,[[46,105,38,35],[183,131,48,41],[59,174,36,22],[196,203,37,27]]],"h11":[0,[[57,117,22,44],[126,129,22,44],[94,224,21,42],[138,234,22,44]]],"h13":[0,[[89,108,29,46],[165,108,30,46],[242,108,30,46],[89,205,29,40],[242,205,30,40]]],"h15":[0,[[83,124,44,66,1],[276,136,28,54,1],[321,136,28,54,1],[198,75,19,24,1]]],"h17":[0,[[72,98,25,42],[157,98,27,42],[256,98,28,42],[343,98,26,42],[71,190,26,35],[343,190,26,35]]],"h18":[0,[[73,168,26,28],[154,168,25,28],[311,158,41,46],[291,160,10,42],[360,160,9,42]]],"h19":[0,[[191,115,29,42],[52,230,31,49],[328,230,32,49]]],"h22":[0,[[54,74,70,55],[186,53,43,75],[273,110,100,120]]],"h23":[0,[[107,107,24,43],[214,107,24,43],[78,208,26,43],[241,208,27,43]]],"h24":[0,[[63,161,63,54],[252,161,68,54],[175,67,36,36,2]]],"h26":[0,[[174,93,33,44],[71,213,60,42],[253,213,60,42]]],"h27":[0,[[75,140,42,48],[277,140,42,48],[184,141,26,22],[163,68,66,24],[76,244,42,44],[277,244,42,44]]],"h29":[0,[[156,82,80,78,2],[72,233,56,60],[264,233,61,60]]],"h3":[0,[[50,135,23,42],[111,135,22,42],[189,135,22,42],[266,135,22,42],[326,135,22,42],[50,219,23,43],[111,219,22,43],[266,219,22,43],[326,219,22,43]]],"h30":[0,[[181,127,31,55],[298,83,19,31],[74,241,52,54],[276,241,53,54]]],"h31":[0,[[118,91,16,49],[70,196,30,74]]],"h32":[0,[[80,147,42,46],[285,147,43,46]]],"h33":[0,[[79,159,67,72],[282,165,59,56]]],"h34":[0,[[77,162,53,58],[269,162,52,58]]],"h35":[0,[[83,53,22,42],[180,53,22,42],[277,53,22,42],[81,170,30,56],[273,170,29,56]]],"h36":[0,[[76,103,34,54],[290,103,34,54],[73,202,40,58],[289,202,37,58]]],"h37":[0,[[219,168,105,33]]],"h38":[0,[[103,113,32,41],[270,113,35,41]]],"h4":[0,[[210,97,22,30],[108,169,34,38],[305,169,29,38]]],"h40":[0,[[185,100,29,34],[81,178,41,51],[275,178,43,51]]],"h41":[0,[[218,88,39,37],[128,210,38,43],[309,210,37,43]]],"h42":[0,[[75,136,42,53],[239,136,43,53],[163,141,29,33]]],"h6":[0,[[73,154,53,35],[207,147,28,35],[314,147,32,35],[73,244,53,41],[305,231,47,34]]],"h7":[0,[[59,178,27,48],[99,182,14,42],[240,189,22,40],[88,91,13,33]]],"h8":[0,[[174,85,19,40],[80,165,17,32],[124,165,17,32]]],"house":[0,[[77,131,27,36],[167,128,28,38],[258,131,28,36],[74,224,46,28],[241,224,46,28]]],"library":[0,[[50,172,31,54],[274,172,33,54]]],"sports":[0,[[95,206,200,168],[753,209,388,165]]],"twin":[0,[[36,134,13,36],[75,138,14,37],[149,149,15,38],[194,159,15,38],[33,204,30,43],[178,235,36,49]]],"vet":[0,[[50,170,66,50],[209,170,65,50],[145,176,35,30]]]};   /* 12-11 6차 WP6MV: 건물 그림마다 눈으로 다시 잰 창 자리 [x,y,가로,세로,(1 둥근 위·2 동그라미)] — 앞 판은 자동으로 찾아 지붕·문·창 조각에 불이 켜졌어요 */
+/* 12-11 6차 WP6MV-3j: 기운 창·칸이 어긋난 창 37개만 네모 대신 창틀 안쪽 네 꼭짓점(그림 원래 크기 기준)으로 잘라 냄.
+   칠하는 방법(창 그림 다시 그리기·곱하기 물들이기·더하기 밝히기)은 네모 판과 똑같고 바뀌는 건 잘라 내는 모양뿐. 목록에 없는 창은 예전과 같음 */
+const NWQ={h10:{0:[[48,105],[83,110],[83,141],[48,135]],1:[[182,131],[235,139],[235,173],[182,164]],2:[[61,173],[96,179],[96,198],[61,194]],3:[[196,202],[235,209],[235,234],[196,228]]},
+ cottage:{0:[[59,177],[79,184],[79,214],[59,212]],1:[[177,207],[200,213],[200,249],[177,243]]},
+ h7:{0:[[59,178],[85,184],[85,227],[59,220]],2:[[246,190],[264,193],[264,236],[246,233]],3:[[89,93],[101,93],[101,122],[89,121]]},
+ h8:{0:[[176,86],[192,88],[192,125],[176,123]],1:[[80,167],[96,169],[96,194],[80,193]],2:[[123,174],[139,176],[139,197],[123,197]]},
+ twin:{0:[[38,134],[50,134],[50,168],[38,168]],1:[[80,142],[91,142],[91,173],[80,173]],2:[[152,154],[166,154],[166,189],[152,189]],3:[[197,161],[211,161],[211,195],[197,195]],4:[[34,204],[64,209],[64,242],[34,239]],5:[[181,236],[217,246],[217,285],[181,279]]},
+ h11:{0:[[57,118],[79,121],[79,160],[57,160]],1:[[127,131],[149,133],[149,173],[127,173]],2:[[95,221],[113,226],[113,266],[95,266]],3:[[142,232],[160,236],[160,278],[142,278]]},
+ h30:{1:[[306,86],[321,86],[321,112],[306,112]]},h31:{0:[[121,94],[136,94],[136,139],[121,139]]},h34:{1:[[274,166],[323,166],[323,221],[274,221]]},h36:{1:[[292,99],[325,99],[325,151],[292,151]]},
+ vet:{0:[[53,168],[118,168],[118,218],[55,218]],1:[[212,168],[277,168],[276,218],[212,218]]},
+ h6:{1:[[208,148],[240,148],[240,180],[208,180]],2:[[317,148],[351,148],[351,179],[317,179]],4:[[304,230],[354,230],[354,266],[304,266]]},h41:{2:[[315,212],[348,212],[348,255],[315,255]]}};
+function nwBox(P){const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),x=Math.min(...xs),y=Math.min(...ys);return [x,y,Math.max(...xs)-x,Math.max(...ys)-y];}
 function dgWin(D,vx0,vy0,vx1,vy1){try{if(!DG||DG.id!=='world')return;const a=Math.min(1,D/0.45)*0.9;
   /* 12-11 6차 WP6MV: 밤 창 불빛 — 창 그림(창살·유리 결)을 밝게 다시 그리고 따뜻한 빛을 얹어요. 창 모양대로만(둥근 창은 둥글게) · 창 밖으로 번지는 빛 없음.
      나무·물건이 그 창 앞을 가리면(건물보다 앞에 그려지는 것) 그 창은 켜지 않아요. 지우·같이 걷는 엄마 아빠가 창 앞에 서면 그 창도 건너뜀 */
@@ -10217,10 +10240,10 @@ function dgWin(D,vx0,vy0,vx1,vy1){try{if(!DG||DG.id!=='world')return;const a=Mat
   for(const o of DG.O){if(!o.k||o.k[0]!=='b'||o.k[1]!=='_')continue;const W=NWIN[o.k.slice(2)];if(!W||!SPR[o.k])continue;const w0=SPR[o.k].w*((WSC[o.k])||1);
     if(o.x<vx0-w0||o.x>vx1+w0||o.y<vy0||o.y>vy1+w0*1.6)continue;const im=spr(o.k);if(!im||!im.naturalWidth)continue;const k=w0/im.naturalWidth,L=o.x-w0/2,T=o.y-im.naturalHeight*k,n=W[1].length;
     if(!o._wo)o._wo=[];
-    for(let i=0;i<n;i++){const q=W[1][i],h=(Math.round(o.x)*31+Math.round(o.y)*17+i*53)%97;if(h>=62&&i!==Math.round(o.x)%n)continue;
+    const NQ=NWQ[o.k.slice(2)];for(let i=0;i<n;i++){const Pq=NQ&&NQ[i],q=Pq?nwBox(Pq):W[1][i],h=(Math.round(o.x)*31+Math.round(o.y)*17+i*53)%97;if(h>=62&&i!==Math.round(o.x)%n)continue;
       const x=L+q[0]*k,y=T+q[1]*k,w=q[2]*k,hh=q[3]*k;if(Math.abs(P.x-(x+w/2))<w/2+30&&P.y-125<y+hh&&P.y+24>y)continue;
       if(o._wo[i]==null){const c=occ(o,x,y,w,hh);if(c==null)continue;o._wo[i]=c;}if(o._wo[i])continue;
-      ctx.save();ctx.beginPath();if(q[4]===2)ctx.ellipse(x+w/2,y+hh/2,w/2,hh/2,0,0,6.2832);else if(q[4]===1){const r=w/2;ctx.moveTo(x,y+hh);ctx.lineTo(x,y+r);ctx.arc(x+r,y+r,r,Math.PI,0);ctx.lineTo(x+w,y+hh);ctx.closePath();}else ctx.rect(x,y,w,hh);ctx.clip();
+      ctx.save();ctx.beginPath();if(Pq){Pq.forEach((p,j)=>ctx[j?'lineTo':'moveTo'](L+p[0]*k,T+p[1]*k));ctx.closePath();}else if(q[4]===2)ctx.ellipse(x+w/2,y+hh/2,w/2,hh/2,0,0,6.2832);else if(q[4]===1){const r=w/2;ctx.moveTo(x,y+hh);ctx.lineTo(x,y+r);ctx.arc(x+r,y+r,r,Math.PI,0);ctx.lineTo(x+w,y+hh);ctx.closePath();}else ctx.rect(x,y,w,hh);ctx.clip();
       ctx.globalAlpha=a;ctx.drawImage(im,q[0],q[1],q[2],q[3],x,y,w,hh);
       const gr=ctx.createLinearGradient(0,y,0,y+hh);gr.addColorStop(0,'#ffe9b0');gr.addColorStop(1,'#f7b863');ctx.globalCompositeOperation='multiply';ctx.fillStyle=gr;ctx.fillRect(x,y,w,hh);
       ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a*0.55;ctx.fillStyle='rgb(150,100,40)';ctx.fillRect(x,y,w,hh);ctx.globalCompositeOperation='source-over';   /* 12-11 6차 WP6MV-3b: 곱하기로 따뜻하게 물들이고 조금 더해 밝힘(창 밖으로는 안 나감) */
@@ -10264,7 +10287,7 @@ function rideTick(){if(!RIDE)return;const R=RIDE,o=R.o,w=SPR[o.k].w,h=sprH(o.k),
     if(t<1.3){P.face='back';at(lerp(A[0],B[0],t/1.3),lerp(A[1],B[1],t/1.3));}else if(t<2.3){P.face='front';at(B[0],B[1]-Math.abs(Math.sin(t*6))*4);}
     else{P.face='front';at(lerp(B[0],C[0],(t-2.3)/0.9),lerp(B[1],C[1],(t-2.3)/0.9));}}
   else if(R.kind==='swing'){const a=Math.sin(t*3.2)*0.6*Math.min(1,t/0.8,(T-t)/0.6),pv=[o.x-0.19*w,o.y-0.93*h],L=0.66*h;R.a=a;R.pv=pv;
-    P.face='front';at(pv[0]+Math.sin(a)*L,pv[1]+Math.cos(a)*L+10);}
+    P.face='front';at(pv[0],pv[1]+L+10);}   /* 12-11 6차 WP6SW: 앞뒤 그네라 화면이 좌우로 흔들리지 않게 */
   else if(R.kind==='sand'){P.face='back';at(o.x,o.y+0.2*DT-Math.abs(Math.sin(t*8))*2);}
   if(t>=T||R.end){const k=R.kind;RIDE=null;if(k==='slide'||k==='dome'){}else at(R.x0,R.y0);unstick();P.face='front';if(k==='sand'){SV.castle=SV.day;const sp=SPOTS.find(o=>o[2]==='모래 놀이터');if(sp)sp[3]='모래성 구경';}   /* 12-09 출시점검(인터페이스 7): 쌓은 뒤 바로 이름표도 '모래성 구경' */dirt(dirtOf(k));addTime(5);grow(k==='sand'?'sand':'play',1);
     const L=RIDE_SAY[k],rw=msReward(k,o);popSay({face:'',body:rw||L[Math.floor(Math.random()*L.length)]});}}
@@ -10284,7 +10307,10 @@ function pgDraw(o){const R=RIDE&&RIDE.o===o?RIDE:null;
     if(R.kind==='seesaw'){dgSprRot(o,pv,R.a);}else dgSprRot(o,pv,R.a);return true;}
   if(R&&R.kind==='swing'&&JWO&&JWO.front instanceof HTMLCanvasElement){const im=spr(o.k);if(im.complete&&im.naturalWidth){const G=SWG,w=SPR[o.k].w,h=sprH(o.k),X=o.x-w/2,Y=o.y-h,x0=X+G.x0*w,x1=X+G.x1*w,y0=Y+G.y0*h,y1=Y+G.y1*h,px=X+G.px*w;
     ctx.save();ctx.beginPath();ctx.rect(X-10,Y-10,w+20,h+20);ctx.rect(x0,y0,x1-x0,y1-y0);ctx.clip('evenodd');dgSpr(o.k,o.x,o.y);ctx.restore();   // 6차 WP6OV: 왼쪽 그네만 빼고 그림
-    ctx.save();ctx.translate(px,y0);ctx.rotate(-(R.a||0)*G.amp);ctx.translate(-px,-y0);ctx.beginPath();ctx.rect(x0,y0,x1-x0,y1-y0);ctx.clip();dgSpr(o.k,o.x,o.y);ctx.restore();return true;}}   // 그 그네(줄+판)를 고리 축으로 흔들어 그림 — 지우는 jwRideSit 이 판 위에
+    {const KV=swgKV(R.a),k=KV[0],v=KV[1],ys=Y+G.seat*h,q=im.naturalWidth/w,N=18,Ym=y=>y<=ys?y0+(y-y0)*v:y0+(ys-y0)*v+(y-ys)*k;
+      for(let i=0;i<=N;i++){const ya=i<N?y0+(ys-y0)*i/N:ys,yb=i<N?y0+(ys-y0)*(i+1)/N:y1,kx=i<N?1+(k-1)*(i+0.5)/N:k,da=Ym(ya),db=Ym(yb);
+        ctx.drawImage(im,(x0-X)*q,(ya-Y)*q,(x1-x0)*q,(yb-ya)*q,px+(x0-px)*kx,da,(x1-x0)*kx,db-da+(i<N?0.6:0));}}
+    return true;}}   // 12-11 6차 WP6SW: 그 그네(줄+판)를 앞뒤로 흔들어 그림(좌우 회전 없음) — 지우는 jwRideSit 이 판 위에
   if(R&&R.kind==='swing'){dgSpr(o.k,o.x,o.y);ctx.strokeStyle='#6b6b70';ctx.lineWidth=2;const hx=P.x,hy=P.y-JW_H*0.5;
     for(const d of [-9,9]){ctx.beginPath();ctx.moveTo(R.pv[0]+d,R.pv[1]);ctx.lineTo(hx+d,hy);ctx.stroke();}return true;}
   return false;}
