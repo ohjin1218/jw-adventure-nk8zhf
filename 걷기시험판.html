@@ -6363,10 +6363,14 @@ const FP_SONGS=[
   {id:'arirang',n:'아리랑',who:'👩 엄마',p:[[0,2,0,2,5,7,5,7],[9,7,9,7,5,2,0,2,0,2],[5,7,5,7,9,7,5,2,0,2],[5,7,5,5],[12,12,12,9,7],[9,7,9,5,2,0,2,0,2],[5,7,5,7,9,7,5,2,0,2],[5,7,5,5]]},
   {id:'lullaby',n:'브람스 자장가',who:'👨 아빠',p:[[4,4,7,4,4,7],[4,7,12,11,9,9,7],[2,4,5,2,2,4,5],[2,5,11,9,7,11,12],[0,0,12,9,5,7],[4,0,5,7,9,7],[0,0,12,9,5,7],[4,0,5,4,2,0]]},
   /* 12-12 사용자 결정: 지우랑 만든 펫 노래 후렴 가락 (목소리에서 따냄, 가사 없음) */
-  {id:'starfriend',n:'별빛 친구',who:'👩 엄마',p:[[0,5,7,7,0,10,9,7],[9,4,7,7],[5,5,5,4,5,12,12,9,9,12,12],[2,4,5,7,12,4,5,5,7,9,10,9],[4,5,0,4,5,4,5]]}];
-const FP_ICO={star:'⭐',plane:'✈️',bridge:'🌉',boat:'🚣',joy:'🎶',bday:'🎂',starL:'🌟',nabi:'🦋',jingle:'🔔',duck:'🦆',farm:'🐄',moon:'🌙',bell:'⏰',arirang:'⛰️',lullaby:'💤',starfriend:'🐾'};
-const FP_ORDER=['starfriend','jingle','starL','plane','nabi','bridge','boat','joy','bday','duck','farm','moon','bell','arirang','lullaby'];   // 12-12 WP7PS: 새 6곡은 기존 곡 뒤, 쉬운 곡부터
-document.head.insertAdjacentHTML('beforeend','<style id="wp7psCss">@media (max-height:800px){#fpp #fpKeys{height:min(330px,36vh)}}</style>');   // 12-12 WP7PS: 곡이 15개라 단추가 4줄 — 1024×768 에서 창이 14px 넘쳐 건반 높이만 40vh→36vh   // 새 노래 날 고를 두 곡의 차례 (징글벨은 12월에만, 작은 별 끝까지는 작은 별 ★★★ 뒤)
+  {id:'starfriend',n:'별빛 친구',who:'👩 엄마',p:[[0,5,7,7,0,10,9,7],[9,4,7,7],[5,5,5,4,5,12,12,9,9,12,12],[2,4,5,7,12,4,5,5,7,9,10,9],[4,5,0,4,5,4,5]]},
+  /* 12-12 사용자 결정: 지우랑 만든 노래 후렴 가락 3곡 더 (합창에서 따내 조금 다를 수 있음, 가사 없음) */
+  {id:'ourtheme',n:'지우의 모험',who:'👩 엄마',p:[[4,4,8,2,0],[10,7,2,0,0,7,7,0,5,7],[0,4,4,2],[4,7,8,9,11,12,4,7]]},
+  {id:'ourbday',n:'생일 축하해, 지우',who:'👨 아빠',p:[[5,7,9,5,12,9,7,7,5],[9,9,5,2,2,9,9,7,0],[5,7,9,12,9,2,5],[9,5,9,5,9,7,9,7,5]]},
+  {id:'ourxmas',n:'가장 달콤한 크리스마스',who:'👨 아빠',p:[[7,7,11,7,12,7,7,7],[4,7,7,7,7,11,9],[4,7,11,7,7,9],[4,7,12,11,7,9,7]]}];
+const FP_ICO={star:'⭐',plane:'✈️',bridge:'🌉',boat:'🚣',joy:'🎶',bday:'🎂',starL:'🌟',nabi:'🦋',jingle:'🔔',duck:'🦆',farm:'🐄',moon:'🌙',bell:'⏰',arirang:'⛰️',lullaby:'💤',starfriend:'🐾',ourtheme:'🗺️',ourbday:'🧁',ourxmas:'🎄'};
+const FP_ORDER=['starfriend','ourtheme','ourbday','ourxmas','jingle','starL','plane','nabi','bridge','boat','joy','bday','duck','farm','moon','bell','arirang','lullaby'];   // 12-12 WP7PS: 새 6곡은 기존 곡 뒤, 쉬운 곡부터
+document.head.insertAdjacentHTML('beforeend','<style id="wp7psCss">@media (max-height:900px){#fpp #fpKeys{height:min(300px,31vh)}#fpp #fpSongs{gap:6px}}</style>');   // 12-12 WP7PS: 곡이 15개라 단추가 4줄 — 1024×768 에서 창이 14px 넘쳐 건반 높이만 40vh→36vh   // 새 노래 날 고를 두 곡의 차례 (징글벨은 12월에만, 작은 별 끝까지는 작은 별 ★★★ 뒤)
 /* 12-10 2차 WP-F(음향 1-2): 저장은 배운 곡 목록 b.got=[id…] (옛 저장 b.n 은 앞에서부터 n곡으로 옮김) · b.nw={d,ids} 오늘 새로 배운 곡 */
 function fpB(){let b=SV.fpBook;if(!b||typeof b!=='object')b=SV.fpBook={n:0,d:0};b.n=b.n||0;if(!Array.isArray(b.got))b.got=FP_SONGS.slice(0,Math.min(b.n,6)).map(s=>s.id);b.n=b.got.length;return b;}
 function fpCands(){const b=fpB(),r=pianoRec(),dec=new Date().getMonth()===11;return FP_ORDER.map(id=>FP_SONGS.find(s=>s.id===id)).filter(s=>s&&!b.got.includes(s.id)&&(!s.need||(r['f_'+s.need]||0)>=3)&&(!s.dec||dec));}
