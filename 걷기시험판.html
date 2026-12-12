@@ -4298,7 +4298,7 @@ nz(2.3,.06,0,{ft:'lowpass',f:500,a:.4});for(let i=0;i<5;i++)tone(R(400,700),.06,
     if(B.bgm._v!==v){B.bgm.gain.setTargetAtTime(v,t,song?.12:.3);B.bgm._v=v;}}
   function tick(){if(!C)return;const run=C.state==='running';
     if(run&&songQ){const q=songQ;songQ=null;if(Date.now()-q.at<600000)songPlay(q.n,q.o);}
-    if(song&&(off()||rhyOpen))stopSong(.4);
+    if(song&&(off()||rhyOpen||(typeof fpOpen!=='undefined'&&fpOpen)))stopSong(.4);   /* 12-12 WP7PF: 피아노 마음대로 치기 중에도 노래 멈춤 */
     if(off()&&!cur)for(const k in BUF)delete BUF[k];   // 꺼 두면 받아 둔 곡도 비움
     duck();try{amb();}catch(e){}const w=want();
     if(cur&&cur.n===w){wWin=null;return;}
@@ -4314,9 +4314,9 @@ nz(2.3,.06,0,{ft:'lowpass',f:500,a:.4});for(let i=0;i<5;i++)tone(R(400,700),.06,
   // --- 가사 노래: 한 번 틀고 끝 ---
   let song=null,songQ=null;
   function stopSong(d){if(!song)return;const n=song.n;fadeOut(song,d||.5);song=null;delete BUF[n];}   /* 12-09 출시점검(음향 7): 멈춘 노래는 메모리에서 바로 지움 */
-  function songPlay(n,o){o=o||{};if(off()||rhyOpen)return;const c=ctx();
+  function songPlay(n,o){o=o||{};if(off()||rhyOpen||(typeof fpOpen!=='undefined'&&fpOpen))return;const c=ctx();
     if(!c||c.state!=='running'||!opened){if(songQ&&songQ.n==='song_bday'&&n!=='song_bday')return;songQ={n,o,at:Date.now()};return;}   // 아직 첫 터치 전이면 첫 터치 때 · 12-09 출시점검(음향 1): 기다리는 생일 노래는 다른 노래가 덮지 않음
-    load(n).then(b=>{if(!b||off()||rhyOpen)return;stopSong(.3);const t=C.currentTime,g=C.createGain(),s=C.createBufferSource();s.buffer=b;s.connect(g).connect(B.song);
+    load(n).then(b=>{if(!b||off()||rhyOpen||(typeof fpOpen!=='undefined'&&fpOpen))return;stopSong(.3);const t=C.currentTime,g=C.createGain(),s=C.createBufferSource();s.buffer=b;s.connect(g).connect(B.song);
       g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+.2);const of=Math.max(0,Math.min(+o.off||0,b.duration-1));s.start(t+.05,of);const tr={n,s,g,t0:t+.05,off:of};   /* 12-10 2차 WP-F: o.off = 이어 틀 자리(초) */
       if(o.max){g.gain.setValueAtTime(1,t+o.max-1.5);g.gain.linearRampToValueAtTime(0,t+o.max);s.stop(t+o.max+.05);}
       s.onended=()=>{if(song===tr){song=null;delete BUF[n];tick();}};song=tr;tick();});}   /* 12-09 출시점검(음향 7): 끝난 노래는 메모리에서 바로 지움 */
@@ -6353,9 +6353,18 @@ const FP_SONGS=[
   /* 12-10 2차 WP-F(음향 1-2): 새 곡 3개 — 저작권이 끝난 옛 가락, 계이름만(가사 없음). 뒤에 붙여서 옛 저장(b.n)이 그대로 옮겨짐 */
   {id:'starL',n:'작은 별 (끝까지)',who:'👨 아빠',need:'star',p:[[0,0,7,7,9,9,7],[5,5,4,4,2,2,0],[7,7,5,5,4,4,2],[7,7,5,5,4,4,2],[0,0,7,7,9,9,7],[5,5,4,4,2,2,0]]},
   {id:'nabi',n:'나비야',who:'👩 엄마',p:[[7,4,4,5,2,2],[0,2,4,5,7,7,7],[7,4,4,4,5,2,2,2],[0,4,7,7,4,4,4],[2,2,2,2,2,4,5],[4,4,4,4,4,5,7],[7,4,4,4,5,2,2,2],[0,4,7,7,0]]},
-  {id:'jingle',n:'징글벨',who:'👨 아빠',dec:1,p:[[4,4,4,4,4,4],[4,7,0,2,4],[5,5,5,5,5,4,4,4],[4,2,2,4,2,7],[4,4,4,4,4,4],[4,7,0,2,4],[5,5,5,5,5,4,4,4],[7,7,5,2,0]]}];
-const FP_ICO={star:'⭐',plane:'✈️',bridge:'🌉',boat:'🚣',joy:'🎶',bday:'🎂',starL:'🌟',nabi:'🦋',jingle:'🔔'};
-const FP_ORDER=['jingle','starL','plane','nabi','bridge','boat','joy','bday'];   // 새 노래 날 고를 두 곡의 차례 (징글벨은 12월에만, 작은 별 끝까지는 작은 별 ★★★ 뒤)
+  {id:'jingle',n:'징글벨',who:'👨 아빠',dec:1,p:[[4,4,4,4,4,4],[4,7,0,2,4],[5,5,5,5,5,4,4,4],[4,2,2,4,2,7],[4,4,4,4,4,4],[4,7,0,2,4],[5,5,5,5,5,4,4,4],[7,7,5,2,0]]},
+  /* 12-12 WP7PS: 새 곡 6개 — 전래·옛 가락만(작곡자 1955년 전 사망), 계이름만. 뒤에 붙여서 옛 저장(b.n) 순서 그대로.
+     아기 오리들=독일 전래(Alle meine Entchen) · 올드 맥도널드=영미 전래 · 달빛 아래서=프랑스 전래(Au clair de la lune) · 자크 형제=프랑스 전래(Frère Jacques, 끝 줄 '도-낮은 솔-도'는 한 옥타브 올려 '높은 도-솔-높은 도') · 아리랑=전래(서울 본조) · 브람스 자장가=브람스(1897년 사망) */
+  {id:'duck',n:'아기 오리들',who:'👨 아빠',p:[[0,2,4,5,7,7],[9,9,9,9,7],[9,9,9,9,7],[5,5,5,5,4,4],[2,2,2,2,0]]},
+  {id:'farm',n:'올드 맥도널드',who:'👩 엄마',p:[[5,5,5,0,2,2,0],[9,9,7,7,5],[0,5,5,5,0,2,2,0],[9,9,7,7,5]]},
+  {id:'moon',n:'달빛 아래서',who:'👨 아빠',p:[[5,5,5,7,9,7],[5,9,7,7,5],[5,5,5,7,9,7],[5,9,7,7,5],[7,7,7,7,2,2],[7,5,4,2,0],[5,5,5,7,9,7],[5,9,7,7,5]]},
+  {id:'bell',n:'자크 형제',who:'👩 엄마',p:[[0,2,4,0],[0,2,4,0],[4,5,7],[4,5,7],[7,9,7,5,4,0],[7,9,7,5,4,0],[12,7,12],[12,7,12]]},
+  {id:'arirang',n:'아리랑',who:'👩 엄마',p:[[0,2,0,2,5,7,5,7],[9,7,9,7,5,2,0,2,0,2],[5,7,5,7,9,7,5,2,0,2],[5,7,5,5],[12,12,12,9,7],[9,7,9,5,2,0,2,0,2],[5,7,5,7,9,7,5,2,0,2],[5,7,5,5]]},
+  {id:'lullaby',n:'브람스 자장가',who:'👨 아빠',p:[[4,4,7,4,4,7],[4,7,12,11,9,9,7],[2,4,5,2,2,4,5],[2,5,11,9,7,11,12],[0,0,12,9,5,7],[4,0,5,7,9,7],[0,0,12,9,5,7],[4,0,5,4,2,0]]}];
+const FP_ICO={star:'⭐',plane:'✈️',bridge:'🌉',boat:'🚣',joy:'🎶',bday:'🎂',starL:'🌟',nabi:'🦋',jingle:'🔔',duck:'🦆',farm:'🐄',moon:'🌙',bell:'⏰',arirang:'⛰️',lullaby:'💤'};
+const FP_ORDER=['jingle','starL','plane','nabi','bridge','boat','joy','bday','duck','farm','moon','bell','arirang','lullaby'];   // 12-12 WP7PS: 새 6곡은 기존 곡 뒤, 쉬운 곡부터
+document.head.insertAdjacentHTML('beforeend','<style id="wp7psCss">@media (max-height:800px){#fpp #fpKeys{height:min(330px,36vh)}}</style>');   // 12-12 WP7PS: 곡이 15개라 단추가 4줄 — 1024×768 에서 창이 14px 넘쳐 건반 높이만 40vh→36vh   // 새 노래 날 고를 두 곡의 차례 (징글벨은 12월에만, 작은 별 끝까지는 작은 별 ★★★ 뒤)
 /* 12-10 2차 WP-F(음향 1-2): 저장은 배운 곡 목록 b.got=[id…] (옛 저장 b.n 은 앞에서부터 n곡으로 옮김) · b.nw={d,ids} 오늘 새로 배운 곡 */
 function fpB(){let b=SV.fpBook;if(!b||typeof b!=='object')b=SV.fpBook={n:0,d:0};b.n=b.n||0;if(!Array.isArray(b.got))b.got=FP_SONGS.slice(0,Math.min(b.n,6)).map(s=>s.id);b.n=b.got.length;return b;}
 function fpCands(){const b=fpB(),r=pianoRec(),dec=new Date().getMonth()===11;return FP_ORDER.map(id=>FP_SONGS.find(s=>s.id===id)).filter(s=>s&&!b.got.includes(s.id)&&(!s.need||(r['f_'+s.need]||0)>=3)&&(!s.dec||dec));}
