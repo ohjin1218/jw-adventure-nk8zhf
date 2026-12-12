@@ -3187,6 +3187,55 @@ RWQ.forEach(([id,w,s,y,f])=>{CL_LOCK[id]={ok:f,why:y,s};RW_WHY[id]=w;});
 CL_LOCK.skysweat.ok=()=>RWN.med()>=3;CL_LOCK.skysweat.why=()=>`🏅 놀이 메달을 3개 모으면 받아요! (지금 ${RWN.med()}개)`;
 for(const id in CL_LOCK){const f=CL_LOCK[id].ok;CL_LOCK[id].ok=()=>{try{return !!(SV.once&&SV.once['rw_'+id])||!!f();}catch(_){return false;}};CL_LOCK[id].c=f;}
 function rwHave(){return Object.keys(CL_LOCK).filter(id=>WARD.some(w=>w.id===id));}
+/* 12-12 WP7TL: 도구 8개는 동네 부탁(미션)·사건으로 받아요. 받은 도구는 SV.once['tl_'+id](받은 날). CL_LOCK 과 따로라 '모은 선물 옷 N/30' 숫자에 안 섞여요.
+   꼭 필요한 놀이(물 주기·땅 파기·낚시·곤충 잡기)는 안 가진 동안 빌려 써요(손에는 안 쥠) — 막히는 길 없음.
+   옛 저장도 따로 쳐 주지 않아요(사용자 결정) — 못 얻은 도구를 들고 있으면 빈손으로 바꿔요 */
+const TLM=()=>{SV.tlm=SV.tlm||{};if(!Array.isArray(SV.tlm.can))SV.tlm.can=[];return SV.tlm;};
+const tlBugN=()=>{try{const D=SV.dex||[];return new Set(Object.values(PK_BUG).map(b=>b.n).filter(n=>D.includes(n))).size;}catch(_){return 0;}};
+const TL={
+  toolcan:{w:'🪴 텃밭을 이틀 돌봤어요!',s:'🪴 텃밭 이틀 돌보면',y:()=>`🪴 텃밭 이웃 아주머니 부탁! 서로 다른 날 이틀 동안 동네 텃밭에 물을 주면 물뿌리개를 주신대요 (지금 ${TLM().can.length}/2일)`,
+    c:()=>TLM().can.length>=2,b:()=>`🪴 텃밭 아주머니 물뿌리개를 빌렸어요! 이틀 물을 주면 하나 주신대요 (${TLM().can.length}/2일)`},
+  toolshovel:{w:'🏰 모래성을 쌓았어요!',s:'🏰 모래성 쌓으면',y:'🏰 놀이터 언니 약속! 놀이터 모래 놀이터에서 모래성을 쌓아 보면 쓰던 모래삽을 준대요',
+    c:()=>(SV.castle|0)>0,b:'⛏️ 놀이터 언니 모래삽을 빌렸어요! 모래 놀이터에서 모래성을 쌓으면 아예 준대요'},
+  toolrod:{w:'🍞 할아버지 부탁 해결!',s:'🍞 할아버지께 식빵',y:'👴 낚시터 할아버지 부탁! 물고기 밥으로 🍞 식빵(집 식료품 선반)을 가방에 넣어 낚시터에 가면 낚싯대를 주신대요'},
+  toolnet:{w:'🦋 곤충 3가지 잡았어요!',s:'🦋 곤충 3가지 잡으면',y:()=>`🦋 이웃 언니 약속! 빌린 잠자리채로 곤충을 3가지 잡으면 물려준대요 (지금 ${tlBugN()}가지)`,
+    c:()=>tlBugN()>=3,b:()=>`🦋 이웃 언니 잠자리채를 빌렸어요! 곤충 3가지를 잡으면 물려준대요 (지금 ${tlBugN()}가지)`},
+  toolflash:{w:'🔦 정전 밤에 손전등 찾기!',s:'🔦 정전 밤 손전등 찾기',y:'🔦 2일째부터 저녁 7시가 넘어 집에 있으면… 깜깜한 일이 생길지도? 아빠를 도와 손전등을 찾아요'},
+  toolumb:{w:'🌧️ 비 오는 날 친구 돕기!',s:'🌧️ 비 오는 날 친구 돕기',y:'🌧️ 밖에서 비를 만나면 우산 없는 친구를 도와줘요. 친구 엄마가 우산을 주신대요'},
+  toolpan:{w:'🍳 요리 2가지 만들었어요!',s:'🍳 요리 2가지 하면',y:()=>`🍳 엄마 약속! 부엌에서 요리를 2가지 만들면 꼬마 프라이팬을 주신대요 (지금 ${(SV.recipes||[]).length}가지)`,
+    c:()=>(SV.recipes||[]).length>=2},
+  toolglass:{w:'👓 할머니 안경 찾아 드림!',s:'👓 할머니 안경 찾기',y:'👵 동네 벤치 할머니의 돋보기안경을 찾아 드리면 옛날 돋보기를 주신대요 (할 일 → 동네 부탁)',
+    c:()=>!!(SV.wq&&SV.wq.glasses===2)}};
+function tlHas(id){try{return !TL[id]||!!(SV.once&&SV.once['tl_'+id]);}catch(_){return true;}}
+const TL_LOCK={};for(const id in TL){TL_LOCK[id]={ok:()=>tlHas(id),why:TL[id].y,s:TL[id].s};RW_WHY[id]=TL[id].w;}
+function tlHold(id){outfit.tool=id||null;try{localStorage.setItem('jw_outfit',JSON.stringify(outfit));}catch(_){}try{buildSprites();}catch(_){}}
+function tlGive(id,quiet){if(tlHas(id))return false;SV.once['tl_'+id]=SV.day||1;save();if(!quiet)POPQ.push(()=>rwShow([id]));try{if(bagOpen)wpe4BagTool();}catch(_){}return true;}
+const TLB={};
+function tlBorrow(id){if(TLB[id]===SV.day)return;TLB[id]=SV.day;const b=TL[id]&&TL[id].b;if(b)toast(typeof b==='function'?b():b);}
+function tlOwned(){return WARD.filter(w=>w.part==='tool').map(w=>w.id).filter(id=>TL[id]?tlHas(id):CL_LOCK[id]?CL_LOCK[id].ok():true);}
+/* 낚싯대: 낚시터 할아버지께 식빵 — 없으면 빌려서 바로 낚시 */
+function tlRod(go){if(tlHas('toolrod'))return false;TLB.toolrod=SV.day;
+  if(has('bread'))say('👴 낚시터 할아버지: "오, 🍞 식빵을 가져왔구나! 물고기 밥으로 딱이야."',[{t:'🍞 식빵 드리기',fn:()=>{take('bread');tlGive('toolrod');tlHold('toolrod');try{SFX('good');}catch(_){}
+      say('👴 "고맙다! 이 낚싯대는 이제 지우 거란다. 큰 물고기 낚아 보렴!"',[{t:'🎣 낚시하기',fn:go},{t:'그만'}]);}},{t:'🎣 그냥 빌려서 낚시하기',fn:go},{t:'그만'}]);
+  else say('👴 낚시터 할아버지: "낚싯대가 없구나? 오늘은 내 걸 빌려 주마.\n물고기 밥으로 🍞 식빵 한 조각 갖다 주면 낚싯대를 하나 줄게!"\n(식빵은 집 식료품 선반에 있어요)',[{t:'🎣 빌려서 낚시하기',fn:go},{t:'그만'}]);
+  return true;}
+/* 손전등: 2일째부터 저녁 7시 넘어 집에 있으면 정전 — 아빠랑 손전등 찾기 (하루 한 번) */
+function tlBlackout(){const P3=[['🗄️ 현관 신발장 서랍','👟 신발만 가득… 여긴 없어요!'],['🛋️ 소파 쿠션 밑','🪙 동전 하나… 여긴 없어요!'],['📚 책장 맨 아래 칸','📕 그림책만 잔뜩… 여긴 없어요!']],hit=Math.floor(Math.random()*3),tried=[];
+  const found=()=>{tlGive('toolflash');tlHold('toolflash');try{SFX('good');}catch(_){}say('🔦 찾았다! 손전등을 켜니 집 안이 환해졌어요!\n👨 아빠: "고마워, 지우야! 이 손전등은 이제 지우 거야. 깜깜한 밤에 들고 다니렴."\n💡 …조금 뒤 전기도 다시 들어왔어요');};
+  const ask=msg=>say(msg,P3.map((p,i)=>tried.includes(i)?null:{t:p[0],fn:()=>{if(i===hit){found();return;}tried.push(i);try{SFX('soft');}catch(_){}ask(p[1]+'\n다른 곳을 찾아봐요 🔍');}}).filter(Boolean));
+  try{SFX('soft');}catch(_){}ask('💡 깜빡! 갑자기 집 안이 깜깜해졌어요. 정전이에요!\n👨 아빠: "지우야, 손전등이 어디 있더라… 같이 찾아 줄래?"');}
+/* 우산: 밖에서 비를 만나면 우산 없는 친구 돕기 (하루 한 번) */
+function tlRain(){const fin=()=>{tlGive('toolumb');tlHold('toolumb');try{SFX('good');}catch(_){}say('👩 친구 엄마가 우산을 들고 달려오셨어요!\n"우리 아이를 도와줘서 고마워. 이 노란 우산은 지우가 쓰렴!"\n☂️ 우산을 활짝 폈어요');};
+  say('🌧️ 비가 와요! 저기 우산 없는 친구가 비를 맞고 있어요 😢\n어떻게 도와줄까요?',[{t:'🌳 같이 큰 나무 밑으로 뛰어요',fn:()=>say('🏃 다다다! 둘이 나무 밑에 쏙 들어갔어요.\n친구가 "고마워!" 하고 웃어요',[{t:'다음 ▶',fn:fin}])},
+    {t:'🧥 겉옷을 같이 써요',fn:()=>say('🧥 겉옷을 머리 위로 펼쳐 같이 썼어요.\n친구가 "고마워!" 하고 웃어요',[{t:'다음 ▶',fn:fin}])}]);}
+function tlChk(){try{if(!WARD.length||typeof SV==='undefined'||!SV.once)return;const O=SV.once;
+  if(outfit.tool&&TL[outfit.tool]&&!tlHas(outfit.tool))tlHold(null);   /* 12-12 사용자 결정: 옛 저장도 미션으로만 — 못 얻은 도구를 들고 있으면 빈손으로 */
+  for(const id in TL){if(tlHas(id)||!TL[id].c)continue;let ok=false;try{ok=!!TL[id].c();}catch(_){}if(ok)tlGive(id);}
+  if(uiOpen()||POPQ.length)return;{const f=document.getElementById('fade');if(f&&+getComputedStyle(f).opacity>0.05)return;}const M=TLM(),dg=typeof DG!=='undefined'&&DG;
+  if(!tlHas('toolflash')&&CUR==='home'&&!dg&&(SV.day||1)>=2&&(SV.min||0)>=19*60&&M.bo!==SV.day){M.bo=SV.day;save();tlBlackout();return;}
+  if(!tlHas('toolumb')&&dg&&M.um!==SV.day&&((DG.ev&&DG.ev.rain&&!DG.ev.bow)||rainNow())){M.um=SV.day;save();tlRain();}
+}catch(e){console.warn('도구 미션',e);}}
+setInterval(tlChk,1500);
 /* 받는 순간: 조건이 새로 채워진 옷을 적고 큰 창 줄(POPQ)에 축하 창 하나. 처음 한 번은 원래 있던 4벌을 조용히 적기만 해요(이미 입던 옷) */
 function rwChk(){try{if(!WARD.length||typeof SV==='undefined'||!SV.once)return;const O=SV.once,first=!O.rwInit,N=[];
   for(const id of rwHave()){if(O['rw_'+id])continue;let ok=false;try{ok=!!CL_LOCK[id].c();}catch(_){}if(!ok)continue;O['rw_'+id]=SV.day||1;if(!(first&&RW_WHY[id]&&!RWQ.some(r=>r[0]===id)))N.push(id);}
@@ -3195,15 +3244,16 @@ setInterval(rwChk,1500);
 function rwShow(N){const ws=N.map(id=>WARD.find(w=>w.id===id)).filter(Boolean);if(!ws.length)return;
   let ov=document.getElementById('rwPop');if(!ov){ov=document.createElement('div');ov.id='rwPop';(document.getElementById('closet').parentNode).appendChild(ov);}
   const one=ws.length===1,w0=ws[0];
-  ov.innerHTML=`<div class="rwc"><b class="rwT">${one?'새 옷을 받았어요! 🎁':`새 옷 ${ws.length}벌을 받았어요! 🎁`}</b>
+  ov.innerHTML=`<div class="rwc"><b class="rwT">${one&&w0.part==='tool'?'새 도구를 받았어요! 🎁':one?'새 옷을 받았어요! 🎁':`새 옷 ${ws.length}벌을 받았어요! 🎁`}</b>
     <div class="rwIm">${ws.slice(0,3).map(w=>`<span><img src="그림/코디/thumb_${w.part}_${w.id}.png"></span>`).join('')}</div>
     <div class="rwW">${ws.slice(0,3).map(w=>`<p>${RW_WHY[w.id]||'🎁'}<br><b>${w.name}</b></p>`).join('')}${ws.length>3?`<p>…그리고 ${ws.length-3}벌 더! 옷장에서 봐요</p>`:''}</div>
-    <div class="rwB"><button class="ch rwGo">👕 바로 입어 보기</button><button class="ch rwNo">나중에</button></div></div>`;
+    <div class="rwB"><button class="ch rwGo">${w0.part==='tool'?'✋ 바로 손에 들기':'👕 바로 입어 보기'}</button><button class="ch rwNo">나중에</button></div></div>`;
   ov.classList.add('show');try{SFX('good');}catch(_){}try{confetti(36);}catch(_){}
   const t0=performance.now(),off=()=>{ov.classList.remove('show');};
   ov.querySelector('.rwNo').onpointerdown=e=>{e.preventDefault();if(performance.now()-t0<500)return;off();toast('🎁 옷장에 넣어 두었어요!');};
   ov.querySelector('.rwGo').onpointerdown=e=>{e.preventDefault();if(performance.now()-t0<500)return;off();
     try{outfit[w0.part]=w0.id;localStorage.setItem('jw_outfit',JSON.stringify(outfit));}catch(_){}try{buildSprites();}catch(_){}
+    if(w0.part==='tool'){toast(`✋ ${josa(w0.name,'을','를')} 손에 들었어요!`);try{if(bagOpen)wpe4BagTool();}catch(_){}return;}
     try{if(!uiOpen()){CL.tab=w0.part;openCloset();CL.pop=14;setTimeout(()=>{const c=document.querySelector('#clGrid .cl-card.on');if(c)c.scrollIntoView({block:'center'});},120);}else toast(`👕 ${w0.name} 입었어요!`);}catch(_){}};}
 {const st=document.createElement('style');st.textContent='#rwPop{position:absolute;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:radial-gradient(#3a2614aa,#1a0f06dd)}#rwPop.show{display:flex}'+
   '#rwPop .rwc{display:flex;flex-direction:column;align-items:center;gap:10px;background:radial-gradient(circle at 50% 35%,#fffdf3,#f3e3c6);border:4px solid #5a3e26;border-radius:28px;padding:20px 30px 18px;max-width:min(620px,90vw);box-shadow:0 0 0 8px #f6d98a66,0 10px 30px #0008;font-family:Jua,"Malgun Gothic",sans-serif;color:#3b2a1c;animation:rwIn .45s ease-out}'+
@@ -3221,9 +3271,9 @@ function clGrid(){
   for(const it of items){
     const c=document.createElement('div');c.className='cl-card'+(outfit[CL.tab]===it.id?' on':'');
     c.innerHTML=`<div class="ph">${it.id?`<img src="그림/코디/thumb_${CL.tab}_${it.id}.png">`:CL.tab==='top'?'<img src="그림/코디/thumb_top_basic.png">':'<span class="none">'+({shoes:'👣',head:'🙂'}[CL.tab]||'○')+'</span>'}</div><div class="nm">${it.name}</div>`;   /* 12-09 출시점검: '기본 반팔'은 빈 동그라미 대신 지우 기본 몸에서 오린 회색 반팔 그림 */
-    const lk=it.id&&CL_LOCK[it.id]&&!CL_LOCK[it.id].ok();
-    if(lk){c.classList.add('lock');c.querySelector('.nm').textContent='🔒 '+it.name;if(CL_LOCK[it.id].s){const w=document.createElement('div');w.className='lkw';w.textContent=CL_LOCK[it.id].s;c.appendChild(w);}}   /* 12-11 6차 WP6-M: 무엇을 하면 받는지 한 줄 */
-    tapSafe(c,()=>{if(lk){const y=CL_LOCK[it.id].why;toast(typeof y==='function'?y():y);return;}wear(it.id);});   // 12-09 밀어서 내리다가 옷이 입혀지지 않게
+    const LK=it.id&&(CL_LOCK[it.id]||(typeof TL_LOCK!=='undefined'&&TL_LOCK[it.id])),lk=!!LK&&!LK.ok();
+    if(lk){c.classList.add('lock');c.querySelector('.nm').textContent='🔒 '+it.name;if(LK.s){const w=document.createElement('div');w.className='lkw';w.textContent=LK.s;c.appendChild(w);}}   /* 12-11 6차 WP6-M: 무엇을 하면 받는지 한 줄 */
+    tapSafe(c,()=>{if(lk){const y=LK.why;toast(typeof y==='function'?y():y);return;}wear(it.id);});   // 12-09 밀어서 내리다가 옷이 입혀지지 않게
     g.appendChild(c);
   }
   document.querySelectorAll('.cl-tab').forEach(t=>t.classList.toggle('on',t.dataset.part===CL.tab));
@@ -4461,7 +4511,7 @@ function take(id){const i=SV.bag.indexOf(id);if(i>=0)SV.bag.splice(i,1);save();}
    바뀔 때만 그림 다시 만들기(buildSprites)와 jw_outfit 저장. 알림은 toast 만 부름 */
 function useTool(id){const part=id==='bag'?'bag':'tool';
   if(part==='bag'){if(outfit.bag){SV.lastBag=outfit.bag;return false;}id=SV.lastBag||'bagnavy';}
-  else{if(outfit.tool===id)return false;if(!outfit.bag){outfit.bag=SV.lastBag||'bagnavy';SV.lastBag=outfit.bag;}}
+  else{if(typeof tlHas==='function'&&!tlHas(id)){tlBorrow(id);return false;}if(outfit.tool===id)return false;if(!outfit.bag){outfit.bag=SV.lastBag||'bagnavy';SV.lastBag=outfit.bag;}}
   outfit[part]=id;try{localStorage.setItem('jw_outfit',JSON.stringify(outfit));}catch(_){}
   try{buildSprites();}catch(_){}
   const nm=((typeof WARD!=='undefined'&&WARD.find(w=>w.part===part&&w.id===id))||{}).name||(part==='bag'?'가방':'도구');
@@ -4630,7 +4680,7 @@ function wpdHomeGo(fn,to){const now=performance.now(),id=typeof DG!=='undefined'
 function wphFishGo(){const now=performance.now(),id=typeof DG!=='undefined'&&DG?DG.id:null;
   if(!id){if(wpdGoOut(wphFishGo,'단풍나무 공원 연못으로'))return;toast('🎣 단풍나무 공원 연못 낚시터에서 낚시해요');return;}
   if(id==='world'&&wpdSpotWalk('공원 숲길',1)){WDGO={fn:wphFishGo,from:'dg_world',to:'dg_park',t:now};toast('🎣 단풍나무 공원으로 가요! 연못 낚시터에서 Ⓐ');return;}
-  if(id!=='world'&&wpdSpotWalk('낚시터',1)){toast('🎣 낚시터로 가요! 앞에서 Ⓐ 하면 낚싯대를 꺼내요');return;}
+  if(id!=='world'&&wpdSpotWalk('낚시터',1)){toast('🎣 낚시터로 가요! 앞에서 Ⓐ 하면 낚시해요');return;}
   toast('🎣 단풍나무 공원 연못 낚시터에서 낚시해요');}
 function wphLilyGo(){const id=typeof DG!=='undefined'&&DG?DG.id:null;
   if(CUR==='fhouse'){toast('🏡 여기가 릴리네 집이에요! 릴리한테 말을 걸어 봐요');return;}
@@ -10324,7 +10374,7 @@ function gdBed(i){const g=gdOf(i),st=gdStage(i);
     if(!got){say('가방이 꽉 찼어요! 가방을 열어서 필요 없는 걸 꺼내 둬요.');return;}
     g.p=0;g.w=[];g.v=null;save();addTime(5);grow('garden',1);popSay({face:ITEMS[v].e,body:`${ITEMS[v].n} ${got}개 수확! 가방에 쏙`});return;}
   if(g.w.includes(SV.day)){popSay({face:'🌱',body:st===1?'씨앗이 자고 있어요. 내일 봐요':'쑥쑥 자라는 중! 내일 또 와요'});return;}
-  if(!CARRY_CAN)useTool('toolcan');
+  {const M=TLM();if(!M.can.includes(SV.day))M.can.push(SV.day);}if(!CARRY_CAN)useTool('toolcan');
   g.w.push(SV.day);save();addTime(3);grow('garden',0.5);popSay({face:'💧',body:st===1?'촉촉~ 씨앗아 잘 자라라!':'쏴아~ 새싹이 기지개를 켜요'});}
 function gdPlant(i,v){if(!canPlay(true))return;tire(4);const g=gdOf(i);g.p=SV.day;g.w=[];g.v=v;save();dirt(15);SFX('dig');addTime(5);grow('garden',0.5);popSay({face:ITEMS[v].e,body:'씨앗을 심었어요! 물을 주면 자라요'});}
 Object.assign(ACT,{
@@ -11670,7 +11720,7 @@ Object.assign(ACT,{
       let bag='';if(SV.bag.length<BAG_N){useTool('bag');SV.bag.push(id);bag='\n🎒 가방에 넣었어요';}else bag='\n(가방이 꽉 차서 보물 수첩에만 적었어요)';
       save();dgSpots();say(`🎉 보물을 찾았어요! ${it.e} ${it.n}\n${it.d||''}${bag}\n📒 보물 수첩: ${Object.keys(SV.treas).length}/7종류`);};
     SFX('dig');say('⛏️ 푹! 푹! 흙을 파요…',[{t:'⛏️ 더 파기',fn:()=>say('⛏️ 영차 영차… 뭔가 딱딱한 게 닿았어요!',[{t:'⛏️ 조심조심 꺼내기',fn:done}])},{t:'그만'}]);},
-  '낚시터':()=>{useTool('toolrod');mgUI('🎣 낚시',true);fish2Start();},
+  '낚시터':()=>{const go=()=>{useTool('toolrod');mgUI('🎣 낚시',true);fish2Start();};if(tlRod(go))return;go();},
   '잎사귀 살랑':()=>{let best=null,bd=1e9;for(const b of DG.bugs){if(b.gone||b.rev)continue;const d=Math.hypot(b.hx-P.x,b.base-P.y);if(d<bd){bd=d;best=b;}}if(!best)return;best.rev=true;dgSpots();
     say(`🔍 잎사귀를 살짝 들춰 보니… ${josa(PK_BUG[best.k].n,'이','가')} 숨어 있어요!\nⒶ로 살살 잡아 봐요`);},
   '곤충 잡기':()=>{let best=null,bd=1e9;for(const b of DG.bugs){if(b.gone||!b.rev||b.fl)continue;const d=Math.hypot(b.x-P.x,b.base-P.y);if(d<bd){bd=d;best=b;}}if(!best)return;best=bugPick(best);const B=PK_BUG[best.k];
@@ -18248,7 +18298,24 @@ function wpe4SciImg(){const c=SCI&&SCI.list&&SCI.list[SCI.i],L=document.getEleme
 {const _sc=sciCard;sciCard=function(){const r=_sc.apply(this,arguments);try{wpe4SciImg();}catch(e){wpe4Warn('자연 탐험 그림',e);}return r;};}
 document.head.insertAdjacentHTML('beforeend','<style id="wpe4Sci">.pic .big .wpe4SciIm{display:block;width:min(200px,25vh);height:min(200px,25vh);object-fit:contain;filter:drop-shadow(0 3px 4px #0003);pointer-events:none;-webkit-user-drag:none}</style>');
 /* ---------- 🎒 가방 잠자리채 칸 (구6) — openBag 뒤에 도구 칸 하나. 누르는 단추가 아니라 알려 주는 칸이에요 ---------- */
-function wpe4BagTool(){const g=document.getElementById('bagGrid');if(!g||!g.parentNode)return;let t=document.getElementById('wpe4BagTool');
+/* 12-12 WP7TL: 가방 '손에 들기' 줄 — 얻은 도구만, 맨 앞은 빈손. 누르면 바로 손에 들어요(밖에서도). 예전 잠자리채 안내 칸은 이 줄로 바꿨어요 */
+function wpe4BagTool(){const g=document.getElementById('bagGrid');if(!g||!g.parentNode)return;{const o=document.getElementById('wpe4BagTool');if(o)o.remove();}
+  let t=document.getElementById('tlRow');if(!t){t=document.createElement('div');t.id='tlRow';g.parentNode.insertBefore(t,g.nextSibling);}
+  const L=tlOwned(),cur=outfit.tool||null,nmOf=id=>id?((WARD.find(w=>w.part==='tool'&&w.id===id)||{}).name||'도구'):'빈손',sx=(t.querySelector('.tlS')||{}).scrollLeft||0;
+  t.innerHTML=`<b class="tlL">✋ 손에 들기<small>${nmOf(cur)}</small></b><div class="tlS"></div>`;const S=t.querySelector('.tlS');
+  for(const id of [null,...L]){const c=document.createElement('div');c.className='tlC'+(id===cur?' on':'');c.title=nmOf(id);
+    c.innerHTML=id?`<img src="그림/코디/thumb_tool_${id}.png" alt="" draggable="false">`:'<span>🖐️</span>';
+    tapSafe(c,()=>{if((outfit.tool||null)===id)return;tlHold(id);try{SFX('cloth');}catch(_){}toast(id?`✋ ${josa(nmOf(id),'을','를')} 손에 들었어요!`:'🖐️ 빈손이 됐어요');wpe4BagTool();});S.appendChild(c);}
+  if(!L.length){const i=document.createElement('i');i.textContent='동네 부탁을 들어주면 도구를 받아요';S.appendChild(i);}
+  S.scrollLeft=sx;}
+document.head.insertAdjacentHTML('beforeend','<style id="wp7tl">#tlRow{display:flex;align-items:center;gap:10px;box-sizing:border-box;min-height:64px;margin:10px 0 0;padding:4px 10px;border:2px dashed #c9a97e;border-radius:14px;background:#fffdf6;color:#5a3e26}'
+  +'#tlRow .tlL{flex:none;font-size:18px;line-height:1.15;white-space:nowrap}#tlRow .tlL small{display:block;font-size:16px;color:#8a6a4a;max-width:140px;overflow:hidden;text-overflow:ellipsis}'
+  +'#tlRow .tlS{flex:1;min-width:0;display:flex;align-items:center;gap:8px;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;padding:2px;scrollbar-width:thin}'
+  +'#tlRow .tlC{flex:none;width:52px;height:52px;box-sizing:border-box;border:3px solid #e0c9a3;border-radius:12px;background:#fffaf0;display:flex;align-items:center;justify-content:center;cursor:pointer}'
+  +'#tlRow .tlC img{max-width:42px;max-height:42px;pointer-events:none}#tlRow .tlC span{font-size:28px}#tlRow .tlC.on{border-color:#e08a2a;background:#ffe9b8;box-shadow:0 0 0 2px #ffd76e}'
+  +'#tlRow .tlS i{font-style:normal;font-size:16px;font-weight:bold;color:#8a6a4a;white-space:nowrap}'
+  +'#bagp #bagGrid .slot{aspect-ratio:auto;height:clamp(80px,calc((100vh - 380px) / 3),150px)}</style>');
+function wpe4BagToolOld(){const g=document.getElementById('bagGrid');if(!g||!g.parentNode)return;let t=document.getElementById('wpe4BagTool');
   if(!t){t=document.createElement('div');t.id='wpe4BagTool';g.parentNode.insertBefore(t,g);}   /* 제목 줄 오른쪽(✕ 왼쪽)에 겹쳐 올려요 */
   const on=typeof outfit!=='undefined'&&outfit&&outfit.tool==='toolnet';
   t.innerHTML=`<img src="그림/코디/thumb_tool_toolnet.png" alt="" draggable="false" onerror="this.style.display='none'"><div><b>🦋 잠자리채</b><small>${on?'지금 손에 들고 있어요':'곤충 가까이에서 Ⓐ 하면 저절로 꺼내요'}</small></div>`;}
