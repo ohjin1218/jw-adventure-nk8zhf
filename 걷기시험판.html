@@ -6361,9 +6361,11 @@ const FP_SONGS=[
   {id:'moon',n:'달빛 아래서',who:'👨 아빠',p:[[5,5,5,7,9,7],[5,9,7,7,5],[5,5,5,7,9,7],[5,9,7,7,5],[7,7,7,7,2,2],[7,5,4,2,0],[5,5,5,7,9,7],[5,9,7,7,5]]},
   {id:'bell',n:'자크 형제',who:'👩 엄마',p:[[0,2,4,0],[0,2,4,0],[4,5,7],[4,5,7],[7,9,7,5,4,0],[7,9,7,5,4,0],[12,7,12],[12,7,12]]},
   {id:'arirang',n:'아리랑',who:'👩 엄마',p:[[0,2,0,2,5,7,5,7],[9,7,9,7,5,2,0,2,0,2],[5,7,5,7,9,7,5,2,0,2],[5,7,5,5],[12,12,12,9,7],[9,7,9,5,2,0,2,0,2],[5,7,5,7,9,7,5,2,0,2],[5,7,5,5]]},
-  {id:'lullaby',n:'브람스 자장가',who:'👨 아빠',p:[[4,4,7,4,4,7],[4,7,12,11,9,9,7],[2,4,5,2,2,4,5],[2,5,11,9,7,11,12],[0,0,12,9,5,7],[4,0,5,7,9,7],[0,0,12,9,5,7],[4,0,5,4,2,0]]}];
-const FP_ICO={star:'⭐',plane:'✈️',bridge:'🌉',boat:'🚣',joy:'🎶',bday:'🎂',starL:'🌟',nabi:'🦋',jingle:'🔔',duck:'🦆',farm:'🐄',moon:'🌙',bell:'⏰',arirang:'⛰️',lullaby:'💤'};
-const FP_ORDER=['jingle','starL','plane','nabi','bridge','boat','joy','bday','duck','farm','moon','bell','arirang','lullaby'];   // 12-12 WP7PS: 새 6곡은 기존 곡 뒤, 쉬운 곡부터
+  {id:'lullaby',n:'브람스 자장가',who:'👨 아빠',p:[[4,4,7,4,4,7],[4,7,12,11,9,9,7],[2,4,5,2,2,4,5],[2,5,11,9,7,11,12],[0,0,12,9,5,7],[4,0,5,7,9,7],[0,0,12,9,5,7],[4,0,5,4,2,0]]},
+  /* 12-12 사용자 결정: 지우랑 만든 펫 노래 후렴 가락 (목소리에서 따냄, 가사 없음) */
+  {id:'starfriend',n:'별빛 친구',who:'👩 엄마',p:[[0,5,7,7,0,10,9,7],[9,4,7,7],[5,5,5,4,5,12,12,9,9,12,12],[2,4,5,7,12,4,5,5,7,9,10,9],[4,5,0,4,5,4,5]]}];
+const FP_ICO={star:'⭐',plane:'✈️',bridge:'🌉',boat:'🚣',joy:'🎶',bday:'🎂',starL:'🌟',nabi:'🦋',jingle:'🔔',duck:'🦆',farm:'🐄',moon:'🌙',bell:'⏰',arirang:'⛰️',lullaby:'💤',starfriend:'🐾'};
+const FP_ORDER=['starfriend','jingle','starL','plane','nabi','bridge','boat','joy','bday','duck','farm','moon','bell','arirang','lullaby'];   // 12-12 WP7PS: 새 6곡은 기존 곡 뒤, 쉬운 곡부터
 document.head.insertAdjacentHTML('beforeend','<style id="wp7psCss">@media (max-height:800px){#fpp #fpKeys{height:min(330px,36vh)}}</style>');   // 12-12 WP7PS: 곡이 15개라 단추가 4줄 — 1024×768 에서 창이 14px 넘쳐 건반 높이만 40vh→36vh   // 새 노래 날 고를 두 곡의 차례 (징글벨은 12월에만, 작은 별 끝까지는 작은 별 ★★★ 뒤)
 /* 12-10 2차 WP-F(음향 1-2): 저장은 배운 곡 목록 b.got=[id…] (옛 저장 b.n 은 앞에서부터 n곡으로 옮김) · b.nw={d,ids} 오늘 새로 배운 곡 */
 function fpB(){let b=SV.fpBook;if(!b||typeof b!=='object')b=SV.fpBook={n:0,d:0};b.n=b.n||0;if(!Array.isArray(b.got))b.got=FP_SONGS.slice(0,Math.min(b.n,6)).map(s=>s.id);b.n=b.got.length;return b;}
