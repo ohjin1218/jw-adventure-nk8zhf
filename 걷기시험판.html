@@ -3211,6 +3211,11 @@ const TL_LOCK={};for(const id in TL){TL_LOCK[id]={ok:()=>tlHas(id),why:TL[id].y,
 function tlHold(id){outfit.tool=id||null;try{localStorage.setItem('jw_outfit',JSON.stringify(outfit));}catch(_){}try{buildSprites();}catch(_){}}
 function tlGive(id,quiet){if(tlHas(id))return false;SV.once['tl_'+id]=SV.day||1;save();if(!quiet)POPQ.push(()=>rwShow([id]));try{if(bagOpen)wpe4BagTool();}catch(_){}return true;}
 const TLB={};
+/* 12-12 WP7TL-5: 빌린 도구(BRW)는 놀이하는 동안 손에 보이고(저장은 안 함), 놀이·창·물뿌리개 들기가 끝나고 2.5초 지나면 돌려줘요 — 원래 든 도구로 */
+var BRW=null;
+setInterval(()=>{try{if(!BRW)return;if(typeof SV!=='undefined'&&SV.once&&SV.once['tl_'+BRW.id]){BRW=null;return;}
+  if(mgOpen||uiOpen()||(typeof CARRY_CAN!=='undefined'&&CARRY_CAN)){BRW.t=performance.now();return;}if(performance.now()-BRW.t<2500)return;
+  const p=BRW.prev;BRW=null;if(outfit.tool&&TL[outfit.tool]&&!tlHas(outfit.tool)){outfit.tool=(p&&(!TL[p]||tlHas(p)))?p:null;try{buildSprites();}catch(_){}}}catch(e){console.warn('빌린 도구',e);}},500);
 function tlBorrow(id){if(TLB[id]===SV.day)return;TLB[id]=SV.day;const b=TL[id]&&TL[id].b;if(b)toast(typeof b==='function'?b():b);}
 function tlOwned(){return WARD.filter(w=>w.part==='tool').map(w=>w.id).filter(id=>TL[id]?tlHas(id):CL_LOCK[id]?CL_LOCK[id].ok():true);}
 /* 낚싯대: 낚시터 할아버지께 식빵 — 없으면 빌려서 바로 낚시 */
@@ -3229,7 +3234,7 @@ function tlRain(){const fin=()=>{tlGive('toolumb');tlHold('toolumb');try{SFX('go
   say('🌧️ 비가 와요! 저기 우산 없는 친구가 비를 맞고 있어요 😢\n어떻게 도와줄까요?',[{t:'🌳 같이 큰 나무 밑으로 뛰어요',fn:()=>say('🏃 다다다! 둘이 나무 밑에 쏙 들어갔어요.\n친구가 "고마워!" 하고 웃어요',[{t:'다음 ▶',fn:fin}])},
     {t:'🧥 겉옷을 같이 써요',fn:()=>say('🧥 겉옷을 머리 위로 펼쳐 같이 썼어요.\n친구가 "고마워!" 하고 웃어요',[{t:'다음 ▶',fn:fin}])}]);}
 function tlChk(){try{if(!WARD.length||typeof SV==='undefined'||!SV.once)return;const O=SV.once;
-  if(outfit.tool&&TL[outfit.tool]&&!tlHas(outfit.tool))tlHold(null);   /* 12-12 사용자 결정: 옛 저장도 미션으로만 — 못 얻은 도구를 들고 있으면 빈손으로 */
+  if(outfit.tool&&TL[outfit.tool]&&!tlHas(outfit.tool)&&!(BRW&&BRW.id===outfit.tool))tlHold(null);   /* 12-12 사용자 결정: 옛 저장도 미션으로만 — 못 얻은 도구를 들고 있으면 빈손으로 */
   for(const id in TL){if(tlHas(id)||!TL[id].c)continue;let ok=false;try{ok=!!TL[id].c();}catch(_){}if(ok)tlGive(id);}
   if(uiOpen()||POPQ.length)return;{const f=document.getElementById('fade');if(f&&+getComputedStyle(f).opacity>0.05)return;}const M=TLM(),dg=typeof DG!=='undefined'&&DG;
   if(!tlHas('toolflash')&&CUR==='home'&&!dg&&(SV.day||1)>=2&&(SV.min||0)>=19*60&&M.bo!==SV.day){M.bo=SV.day;save();tlBlackout();return;}
@@ -4511,7 +4516,7 @@ function take(id){const i=SV.bag.indexOf(id);if(i>=0)SV.bag.splice(i,1);save();}
    바뀔 때만 그림 다시 만들기(buildSprites)와 jw_outfit 저장. 알림은 toast 만 부름 */
 function useTool(id){const part=id==='bag'?'bag':'tool';
   if(part==='bag'){if(outfit.bag){SV.lastBag=outfit.bag;return false;}id=SV.lastBag||'bagnavy';}
-  else{if(typeof tlHas==='function'&&!tlHas(id)){tlBorrow(id);return false;}if(outfit.tool===id)return false;if(!outfit.bag){outfit.bag=SV.lastBag||'bagnavy';SV.lastBag=outfit.bag;}}
+  else{if(typeof tlHas==='function'&&!tlHas(id)){tlBorrow(id);if(outfit.tool!==id){BRW={id,prev:(BRW&&BRW.id===outfit.tool)?BRW.prev:outfit.tool,t:performance.now()};outfit.tool=id;try{buildSprites();}catch(_){}}else if(BRW)BRW.t=performance.now();return false;}if(BRW&&BRW.id===id)BRW=null;if(outfit.tool===id)return false;if(!outfit.bag){outfit.bag=SV.lastBag||'bagnavy';SV.lastBag=outfit.bag;}}
   outfit[part]=id;try{localStorage.setItem('jw_outfit',JSON.stringify(outfit));}catch(_){}
   try{buildSprites();}catch(_){}
   const nm=((typeof WARD!=='undefined'&&WARD.find(w=>w.part===part&&w.id===id))||{}).name||(part==='bag'?'가방':'도구');
