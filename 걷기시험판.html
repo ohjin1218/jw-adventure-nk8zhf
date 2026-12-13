@@ -233,6 +233,9 @@
 .cmGrid.bgs{grid-template-columns:repeat(auto-fill,minmax(11cqw,1fr))}
 .cmIt{cursor:pointer;background:#fff;border:.18cqw solid #e2d3bc;border-radius:.8cqw;aspect-ratio:1;display:flex;align-items:center;justify-content:center;padding:.4cqw;box-sizing:border-box}
 @media (hover:hover){.cmIt:hover{border-color:#f0a826}}.cmIt img{max-width:100%;max-height:100%;object-fit:contain}
+/* 12-13 WP8-2(지우 의견): 사파리는 aspect-ratio 칸 안의 max-height:100% 를 못 써서, 키 큰 사람 스티커가 칸보다 커지고 아래위가 잘렸음
+   → 그림을 칸 안쪽에 꽉 맞춘 상자(가로·세로 84%)에 contain 으로 넣음. 배경 고르기(.bg, 꽉 채우기)는 그대로 */
+#bkx .cmIt:not(.bg){position:relative;overflow:hidden}#bkx .cmIt:not(.bg) img{position:absolute;left:8%;top:8%;width:84%;height:84%;max-width:none;max-height:none;object-fit:contain}
 .cmIt.bg{aspect-ratio:4/3;padding:0;overflow:hidden;font-weight:900;font-size:max(1.1cqw,12px);color:#3b2a1c}.cmIt.bg img{width:100%;height:100%;object-fit:cover}
 .cmChips{display:flex;flex-wrap:wrap;gap:.45cqw}.cmChip{min-height:40px;min-width:40px;justify-content:center;box-sizing:border-box;display:inline-flex;align-items:center;cursor:pointer;background:#fff6e0;border:.15cqw solid #f0c060;border-radius:99px;padding:.3cqw .8cqw;font-size:max(1.15cqw,12px);font-weight:900;color:#5a3e26}
 #cmRd{position:absolute;inset:1cqw;display:flex;flex-direction:column;gap:.8cqw;align-items:center}
@@ -1808,7 +1811,7 @@ body #ckx#ckx:has(#kxPlay:not([style*="none"])) .kxMom .hxBub{left:22cqw;bottom:
 <div id="grPop"></div>
 <div id="dlg"><i id="dlgF"></i><b id="dlgN"></b><div id="dlgT"></div><div id="dlgC"></div><u id="dlgM">▼</u></div>
 <div id="bagp" class="panel"><div class="pbox"><div class="ptitle" id="bagTitle">지우 가방</div><div id="bagGrid"></div>
-  <div class="prow"><span class="pinfo" id="bagInfo"></span><span id="bagAct" style="display:flex;gap:10px"></span><span class="ch" id="bagDex">📒 지우 수첩</span><span class="ch" id="bagClose">닫기</span></div></div></div>
+  <div class="prow"><span class="pinfo" id="bagInfo"></span><span id="bagAct" style="display:flex;gap:10px"></span><span class="ch" id="wp8BagDex">📗 도감</span><span class="ch" id="bagDex">📒 지우 수첩</span><span class="ch" id="bagClose">닫기</span></div></div></div>
 <div id="todop" class="panel"><div class="pbox" style="width:min(640px,94vw)"><div class="ptitle">📋 오늘 할 일</div><div id="todoList"></div>
   <div class="prow"><span class="pinfo" id="todoInfo"></span><span class="ch" id="todoClose">닫기</span></div></div></div>
 <div id="ckx" class="panel"><div class="hxStage"><canvas id="kxC" width="1376" height="768"></canvas>
@@ -3280,7 +3283,7 @@ function clGrid(){
     c.innerHTML=`<div class="ph">${it.id?`<img src="그림/코디/thumb_${CL.tab}_${it.id}.png">`:CL.tab==='top'?'<img src="그림/코디/thumb_top_basic.png">':'<span class="none">'+({shoes:'👣',head:'🙂'}[CL.tab]||'○')+'</span>'}</div><div class="nm">${it.name}</div>`;   /* 12-09 출시점검: '기본 반팔'은 빈 동그라미 대신 지우 기본 몸에서 오린 회색 반팔 그림 */
     const LK=it.id&&(CL_LOCK[it.id]||(typeof TL_LOCK!=='undefined'&&TL_LOCK[it.id])),lk=!!LK&&!LK.ok();
     if(lk){c.classList.add('lock');c.querySelector('.nm').textContent='🔒 '+it.name;if(LK.s){const w=document.createElement('div');w.className='lkw';w.textContent=LK.s;c.appendChild(w);}}   /* 12-11 6차 WP6-M: 무엇을 하면 받는지 한 줄 */
-    tapSafe(c,()=>{if(lk){const y=LK.why;toast(typeof y==='function'?y():y);return;}wear(it.id);});   // 12-09 밀어서 내리다가 옷이 입혀지지 않게
+    tapSafe(c,()=>{if(lk){if(typeof TL!=='undefined'&&TL[it.id]&&typeof wp8TlHint==='function'){wp8TlHint(it.id);return;}const y=LK.why;toast(typeof y==='function'?y():y);return;}wear(it.id);});   /* 12-13 WP8-5: 잠긴 도구는 큰 안내 카드 */   // 12-09 밀어서 내리다가 옷이 입혀지지 않게
     g.appendChild(c);
   }
   document.querySelectorAll('.cl-tab').forEach(t=>t.classList.toggle('on',t.dataset.part===CL.tab));
@@ -8215,8 +8218,8 @@ function adDrawUI(){const T=ART.topic,L=stLevel('craft');ART.myCol=ART.myCol||SV
       if(k==='stamp'){adStampPop();return;}
       ART.tool=k;adSync();adQ('artMsg').textContent=msg;});
     b.dataset.k=k;if(!ok){b.dataset.need=tf?'🎁 맛보기':'솜씨'+(3*need-2);   /* 12-11 WP6-G: 위쪽 '솜씨 N단계'(stStage)와 같은 단위로 보여요. 잠금 판단(stLevel)은 그대로라 열린 도구는 안 잠겨요 */if(tf)b.classList.add('tasty');}else if(L<need){b.dataset.need='🎁 오늘';b.classList.add('taste');}tg.appendChild(b);});tl.appendChild(tg);
-  tl.appendChild(adEl('h5',null,'굵기'));
-  const sz=adEl('div','adSz');[[5,7],[12,12],[24,18],[44,26],...(L>=3?[[70,32]]:[])].forEach(([s,d])=>{const b=adEl('span',null,`<i style="width:${d}px;height:${d}px"></i>`,()=>{ART.size=s;adSync();});b.dataset.s=s;sz.appendChild(b);});tl.appendChild(sz);
+  tl.appendChild(adEl('h5','adSzH','✏️ 굵기'));   /* 12-13 WP8-4(지우 의견): 굵기 제목은 늘 보이게 + 지금 굵기 이름(가늘게·보통·굵게·더 굵게·아주 굵게) */
+  const sz=adEl('div','adSz');[[5,7],[12,12],[24,18],[44,26],...(L>=3?[[70,32]]:[])].forEach(([s,d])=>{const b=adEl('span',null,`<i style="width:${d}px;height:${d}px"></i>`,()=>{ART.size=s;adSync();try{adQ('artMsg').textContent=`✏️ ${WP8_SZN[s]||'보통'} 굵기로 ${ART.tool==='erase'?'지워요':ART.tool==='stamp'?'찍어요':'그려요'}`;}catch(_){}});b.dataset.s=s;b.title=WP8_SZN[s]||'';b.setAttribute('aria-label',(WP8_SZN[s]||'')+' 굵기');sz.appendChild(b);});tl.appendChild(sz);
   const ac=adEl('div','adTg');
   ac.appendChild(adEl('div','adT','↩️<span>되돌리기</span>',()=>{ART.strokes.pop();ART.res=null;artRedraw();adSync();}));
   ac.appendChild(adEl('div','adT','🗑️<span>다 지우기</span>',()=>{if(!ART.strokes.length)return;if(!sure2('clr','🗑️ 한 번 더 누르면 다 지워요'))return;ART.strokes=[];ART.res=null;artRedraw();adSync();adQ('artMsg').textContent='🧽 깨끗한 도화지! 다시 그려 봐요';}));
@@ -8234,11 +8237,14 @@ function adTasteFree(){return !(SV.artTaste&&SV.artTaste.day===SV.day);}
 function adTasteGo(k,n,need){SV.artTaste={day:SV.day,k};save();adDrawUI();if(k!=='stamp'){ART.tool=k;adSync();}SFX('good');
   adQ('artMsg').textContent=`🎁 오늘의 맛보기! ${josa(n,'을','를')} 오늘 하루 써 봐요. 솜씨 ${3*need-2}단계가 되면 언제나 쓸 수 있어요`;}
 document.head.insertAdjacentHTML('beforeend','<style>#artp .adT.lock.tasty{filter:none;opacity:.85}#artp .adT.lock.tasty::after,#artp .adT.taste::after{background:#e0577c}#artp .adT.taste::after{content:attr(data-need);position:absolute;right:-4px;top:-6px;color:#fff;font-size:11px;border-radius:999px;padding:1px 5px}</style>');
+const WP8_SZN={5:'가늘게',12:'보통',24:'굵게',44:'더 굵게',70:'아주 굵게'};   /* 12-13 WP8-4: 그림 펜 굵기 이름 */
+document.head.insertAdjacentHTML('beforeend','<style id="wp8sz">@media (orientation:landscape){#artp#artp .adTools h5.adSzH{display:block;margin:4px 0 2px;font-size:16px;line-height:1.25;color:#5a3e26;font-weight:900;text-align:center;white-space:normal;word-break:keep-all}}</style>');
 function adSync(){if(!ART)return;
   document.querySelectorAll('#adTray .adCr').forEach(c=>c.classList.toggle('on',ART.tool!=='erase'&&ART.tool!=='stamp'&&(ART.rgb?c.dataset.k==='MY'&&ART.rgb===ART.myCol:c.dataset.k===ART.col)));
   document.querySelectorAll('#adTools .adTg .adT[data-k]').forEach(b=>{b.classList.toggle('on',b.dataset.k===(ART.tool||'pen'));if(b.dataset.k==='stamp'&&!b.classList.contains('lock'))b.querySelector('em').innerHTML=ART.stamp||'⭐';});
   const col=ART.tool==='erase'?'#d8c8b8':(ART.rgb||PAL[ART.col][1]);
   document.querySelectorAll('#adTools .adSz span').forEach(b=>{b.classList.toggle('on',+b.dataset.s===ART.size);b.style.setProperty('--c',col);});
+  {const H=document.querySelector('#adTools .adSzH');if(H)H.textContent=`${ART.tool==='erase'?'🧽 지우개':'✏️ 굵기'} · ${WP8_SZN[ART.size]||'보통'}`;}   /* 12-13 WP8-4: 지우개도 같은 굵기를 따름 */
   const go=adQ('adGo');go.classList.toggle('ready',ART.strokes.length>=8);go.classList.toggle('gray',!ART.strokes.length);}
 // 꾸미기 보너스: 여러 펜(3가지 이상) +2, 스탬프 2개 이상 +2
 function adDeco(){const ks=new Set(),why=[];let st=0;for(const s of ART.strokes){if(s.stamp)st++;else if(s.k&&s.k!=='erase'&&!s.fill)ks.add(s.k);}
@@ -11981,6 +11987,28 @@ function natCard(c){for(const k in keys)keys[k]=false;target=null;
   const close=()=>{o.remove();removeEventListener('keydown',kd,true);};const kd=e=>{if([' ','Enter','Escape'].includes(e.key)){e.preventDefault();e.stopImmediatePropagation();close();}};
   setTimeout(()=>addEventListener('keydown',kd,true),400);o.querySelector('button').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();close();});
   document.body.appendChild(o);if(nw&&!c.soft)confetti(40);}
+/* 12-13 WP8-7(지우 아이디어): 도감을 늘 볼 수 있게
+   (가) 동물·곤충(SCI_BANK k='동물')을 처음 만나면 큰 도감 카드 — 그림·이름·특징 한두 줄 · '닫기' · '📖 도감 보기'.
+       이미 큰 자연 카드(natCard)가 뜨는 경우(숨은 동물·지도에서 곤충 잡기)는 그 카드에 '📖 도감 보기'만 더해요(두 번 안 뜸).
+       놀이(낚시·곤충 잡기 놀이)·말 상자·다른 창이 열려 있으면 다 닫힌 뒤에 떠요. 자연 탐험 퀴즈·도감 퀴즈로 적힌 것은 그 창 안에서 이미 알려 줘서 안 띄워요.
+   (나) 가방 아래 '📗 도감' 단추 → 기존 도감 창(openDex). 닫으면 가방으로. 책장·수첩 길은 그대로. 저장 칸 새로 안 만듦 */
+const WP8DX={q:[],seen:new Set()};
+function wp8DxIdx(n){return SCI_BANK.findIndex(c=>c.t===n||dxBase(c.t)===dxBase(n));}
+function wp8DxGo(n){try{const i=wp8DxIdx(n);if(uiOpen())return;openDex();if(i>=0){dexTab=SCI_BANK[i].k;dexSel=i;dexDraw();}}catch(e){console.warn('WP8 도감 보기',e);}}
+function wp8DxBtn(o,n){const b=o&&o.querySelector('.bc-btn');if(!b||o.querySelector('.wp8DxGo'))return;const g=document.createElement('button');g.className='bc-btn wp8DxGo';g.textContent='📖 도감 보기';
+  const row=document.createElement('div');row.className='wp8DxRow';b.before(row);row.appendChild(b);row.appendChild(g);g.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();o.remove();setTimeout(()=>wp8DxGo(n),60);});}
+{const _k=kbMeet;kbMeet=function(n){try{const i=wp8DxIdx(n);if(i>=0&&SCI_BANK[i].k==='동물'&&!WP8DX.seen.has(SCI_BANK[i].t)&&!dexOpen&&!(typeof SCI!=='undefined'&&SCI&&typeof actOpen!=='undefined'&&actOpen))
+    WP8DX.q.push({n:SCI_BANK[i].t,t:performance.now()});}catch(e){console.warn('WP8 도감 카드',e);}return _k.apply(this,arguments);};}
+{const _nc=natCard;natCard=function(c){const r=_nc.apply(this,arguments);try{if(c&&c.nw){const i=wp8DxIdx(c.n);if(i>=0){WP8DX.seen.add(SCI_BANK[i].t);WP8DX.q=WP8DX.q.filter(x=>x.n!==SCI_BANK[i].t);}
+    const o=document.getElementById('bugCard');if(o)wp8DxBtn(o,c.n);}}catch(e){console.warn('WP8 자연 카드 도감 단추',e);}return r;};}
+function wp8DxCard(n){const i=wp8DxIdx(n);if(i<0)return;const c=SCI_BANK[i];WP8DX.seen.add(c.t);for(const k in keys)keys[k]=false;target=null;
+  natCard({n:c.t,fb:'',h:`${c.em||'📗'} ${dxShow(c.t)}`,wh:'📗 처음 만났어요! 자연 도감에 적었어요',inf:c.i||'',btn:'닫기',nw:true,soft:typeof scaryOf==='function'&&scaryOf(c.t)?1:0});}
+setInterval(()=>{try{if(!WP8DX.q.length)return;const now=performance.now(),q=WP8DX.q[0];if(WP8DX.seen.has(q.n)){WP8DX.q.shift();return;}if(now-q.t<1800)return;
+  if(uiOpen()||mgOpen||(typeof DLG!=='undefined'&&DLG)||document.getElementById('bugCard')||POPQ.length||document.querySelector('#rwPop.show,#wp8Tl.show'))return;
+  {const f=document.getElementById('fade');if(f&&+getComputedStyle(f).opacity>0.05)return;}
+  WP8DX.q.shift();wp8DxCard(q.n);}catch(e){console.warn('WP8 도감 카드 줄',e);}},600);
+{const b=document.getElementById('wp8BagDex');if(b)b.addEventListener('pointerdown',e=>{e.preventDefault();closeBag();openDex();try{uiBackTo(()=>dexOpen,openBag);}catch(_){}});}
+document.head.insertAdjacentHTML('beforeend','<style id="wp8dx">#bugCard .wp8DxRow{display:flex;gap:14px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:12px}#bugCard#bugCard .wp8DxRow .bc-btn{display:inline-block;margin:0;min-height:52px}#bugCard#bugCard .wp8DxGo{background:#5b8fd9}#bagp #wp8BagDex{white-space:nowrap;min-height:44px;box-sizing:border-box}</style>');
 PK_FISH.trout={n:'브룩송어',cm:[15,35]};
 SCI_BANK.push(
   {g:'🐢 물가 친구',k:'동물',t:'큰청왜가리',em:'🪶',i:'다리와 목이 아주 긴 큰 새예요. 물가에 조각상처럼 가만히 서 있다가 물고기가 지나가면 뾰족한 부리로 콕!',q:'왜가리는 어떻게 물고기를 잡을까?',a:'가만히 기다렸다 부리로 콕',o:['가만히 기다렸다 부리로 콕','물속 깊이 잠수해서','나무 위에서 그물로']},
@@ -13692,6 +13720,13 @@ function petAccWear(p,a){const was=p.acc;p.acc=a||null;if(!a||a===was){save();pe
 
 // ---------- 지도 위: 따라다니기 + 재주 + 숨바꼭질 + 잠자기 + 공원 킁킁 + 꼬질꼬질
 const PH={hide:null,idle:0,trick:null,sniff:null,sniffSeen:{},dsave:0};
+/* 12-13 WP8-6(지우 의견): 집 안(CUR==='home')에선 펫이 자기 자리(방석·밥그릇) 근처에서 쉬거나 살살 돌아다녀요.
+   집에 들어오면 자기 자리에 가 있어요(장소가 바뀌는 검은 화면 동안). 쓰다듬기(펫 톡)·펫 창은 그대로 — 펫에게 가면 돼요. 저장 안 함 */
+function wp8PetHome(){try{return CUR==='home'&&!petInDG()&&!PH.hide;}catch(_){return false;}}
+function wp8PetSpot(){const now=performance.now();let w=PH.w8;
+  if(!w||now>w.t){const b=Math.random()<.35?PET_HOME.bowl:PET_HOME.cushion,stay=!w||Math.random()<.45;
+    w=PH.w8={x:stay&&w?w.x:b[0]+(Math.random()-.5)*90,y:stay&&w?w.y:b[1]+4+(Math.random()-.5)*36,t:now+4000+Math.random()*6000};}
+  return {x:w.x,y:w.y,k:2.4,cap:70};}
 function petInDG(){return typeof DG!=='undefined'&&DG&&DG.id;}
 function petStep(){const p=petS();if(!p)return;const key=CUR+'|'+(petInDG()||'');
   if(petAway()){PETF.away=1;PETF.map=null;PETF.mv=false;PETF.tr=[];PETF.sleep=0;PH.sniff=null;PH.trick=null;PH.mv=null;return;}PETF.away=0;   /* 12-10 4차 WP-A 추가(스6): 집에서 쉬는 날 밖에서는 안 따라옴 */
@@ -13704,7 +13739,8 @@ function petStep(){const p=petS();if(!p)return;const key=CUR+'|'+(petInDG()||'')
       else if(!PH.hide.hint&&performance.now()-PH.hide.t0>40000){PH.hide.hint=1;toast(`💭 '${PH.hide.n}' 쪽에서 부스럭 소리가 나요…`);}return;}}
   if(p.full<30&&SV.min>=12*60&&p.growlD!==SV.day&&!uiOpen()&&!PH.hide&&!petAtHome()){p.growlD=SV.day;save();try{SND.sfx('growl');}catch(_){}toast(`🍽️ 꼬르륵~ ${josa(petName(p),'이','가')} 배고프대요! 오른쪽 위 ${petName(p)} 단추 → 밥 주기`);}   // 12-10 WP2
   if(CUR==='home'&&SV.min>=20*60){PETF.sleep=1;PETF.tr=[];{const sp=typeof petSleepSpot==='function'?petSleepSpot(p):PET_HOME.cushion;PETF.x=sp[0];PETF.y=sp[1]-2;}PETF.mv=false;PETF.map=key;return;}PETF.sleep=0;   /* 12-10 4차 WP-B(스5): 자는 자리는 petSleepSpot */
-  if(PETF.map!==key||Math.hypot(P.x-PETF.x,P.y-PETF.y)>(typeof PWK!=='undefined'&&(PWK.a||PWK.disc)?460:260)){PETF.map=key;PETF.x=P.x-26;PETF.y=P.y+6;PETF.tr=[];PETF.vx=PETF.vy=0;}
+  if(PETF.map!==key||(!wp8PetHome()&&Math.hypot(P.x-PETF.x,P.y-PETF.y)>(typeof PWK!=='undefined'&&(PWK.a||PWK.disc)?460:260))){const nk=PH.w8k!==key;PH.w8k=key;PETF.map=key;
+    if(wp8PetHome()&&nk){PH.w8=null;const c=PET_HOME.cushion;PETF.x=c[0]+18;PETF.y=c[1]+6;}else if(!wp8PetHome()){PETF.x=P.x-26;PETF.y=P.y+6;}PETF.tr=[];PETF.vx=PETF.vy=0;}   /* 12-13 WP8-6: 집에 들어오면 자기 자리에서 기다려요 */
   /* 12-11 6차 WP6P: 발자국을 1개씩 순간이동하던 것(120Hz·덜 민 조이스틱에서 한 프레임 걸러 움직임) → 발자국 길을 26px 거슬러 간 자리를 목표로
      시간(초) 기준으로 부드럽게 따라감(빠르기 7/초 · 속도 바뀜 28/초 = 넘치지 않는 짝). 멈춘 지우 옆 46px 안이거나 지우가 펫 쪽으로 오면 서서히 멈춤 */
   {const dt=Math.min(0.05,Math.max(0.002,(typeof DTF==='number'?DTF:1)/60)),T=PETF.tr;if(!T.length)T.push([PETF.x,PETF.y]);
@@ -13712,7 +13748,7 @@ function petStep(){const p=petS();if(!p)return;const key=CUR+'|'+(petInDG()||'')
    let tx=T[0][0],ty=T[0][1],qx=P.x,qy=P.y,rem=26;
    for(let i=T.length-1;i>=0;i--){const ax=T[i][0],ay=T[i][1],l=Math.hypot(ax-qx,ay-qy);if(l>=rem){tx=qx+(ax-qx)*rem/l;ty=qy+(ay-qy)*rem/l;break;}rem-=l;qx=ax;qy=ay;}
    const rx=PETF.x-P.x,ry=PETF.y-P.y,nd=Math.hypot(rx,ry),hold=(!P.moving&&nd<46)||((P.vx||0)*rx+(P.vy||0)*ry>0&&nd<44)||nd<Math.hypot(tx-P.x,ty-P.y)-2;
-   let OV=null;try{OV=typeof pwkTick==='function'?pwkTick(p,dt):null;}catch(e){console.warn('WP6PW',e);}   /* 12-11 6차 WP6PW: 산책 놀이(킁킁·땅 파기·나비 쫓기·원반) 동안만 '가야 할 자리'를 바꿔요. 빠르기·속도 바뀜 셈은 그대로 */
+   let OV=null;try{OV=typeof pwkTick==='function'?pwkTick(p,dt):null;}catch(e){console.warn('WP6PW',e);}if(!OV&&wp8PetHome())OV=wp8PetSpot();   /* 12-11 6차 WP6PW: 산책 놀이(킁킁·땅 파기·나비 쫓기·원반) 동안만 '가야 할 자리'를 바꿔요. 빠르기·속도 바뀜 셈은 그대로 */
    let vx=OV?(OV.x-PETF.x)*(OV.k||7):hold?0:(tx-PETF.x)*7,vy=OV?(OV.y-PETF.y)*(OV.k||7):hold?0:(ty-PETF.y)*7;const vm=Math.hypot(vx,vy),vc=OV&&OV.cap||480;if(vm>vc){vx*=vc/vm;vy*=vc/vm;}
    const a=1-Math.exp(-28*dt);PETF.vx=(PETF.vx||0)+(vx-(PETF.vx||0))*a;PETF.vy=(PETF.vy||0)+(vy-(PETF.vy||0))*a;PETF.x+=PETF.vx*dt;PETF.y+=PETF.vy*dt;
    const sp=Math.hypot(PETF.vx,PETF.vy);PETF.mv=PETF.mv?sp>12:sp>30;   // 걷는 중/서 있음은 문턱 두 개(깜빡임 없음)
@@ -13813,7 +13849,11 @@ function petBath(fromWash){const p=petS();if(!p)return;SFX('bubbles');const firs
 function petHideStart(){const p=petS();const L=(MAPS.home.SPOTS||[]).filter(s=>!['엄마','아빠','펫 쿠션','현관','지우 침대'].includes(s[2])&&Math.hypot(s[0]-P.x,s[1]-P.y)>180);
   if(!L.length){toast('숨을 곳이 없어요');return;}const s=pickR(L);PH.hide={x:s[0]+(Math.random()<.5?-18:18),y:s[1]+14,n:s[2],t0:performance.now()};petClose();
   toast(`🙈 하나, 둘, 셋… ${josa(petName(p),'이','가')} 숨었어요! 집 안을 찾아봐요`);}
-function petFound(){const p=petS(),h=PH.hide;PH.hide=null;PETF.map=null;const sec=Math.round((performance.now()-h.t0)/1000);
+/* 12-13 WP8-3: 펫 창 '숨바꼭질' 단추 → 창을 닫고 집 지도 위 진짜 숨바꼭질(petHideStart). 쉬는 시간(45분)·조르기 규칙은 창 안 숨바꼭질과 같게 */
+function wp8HideFull(){const p=petS();if(!p)return;if(CUR!=='home'){toast('🏠 숨바꼭질은 집 안에서 해요');return;}if(PH.hide){petClose();return;}
+  if(!pgWishIs('hide')&&pgNow()-(p.hideM||-999)<45){toast(`${josa(petName(p),'이','가')} 아직 숨이 차요. 조금 있다가 해요`);return;}
+  petHideStart();}
+function petFound(){const p=petS(),h=PH.hide;PH.hide=null;PETF.map=null;if(p)p.hideM=pgNow();setTimeout(()=>{try{pgWishCheck();}catch(_){}},1500);const sec=Math.round((performance.now()-h.t0)/1000);
   const fast=sec<=20;p.joy=Math.min(100,p.joy+(fast?28:20));petAdd(fast?1.5:1);if(fast&&petOnce('hideFast'))petAlb(`번개처럼 ${sec}초 만에 ${josa(petName(p),'을','를')} 찾았어요`);if(petOnce('hide'))petAlb(`숨바꼭질! '${h.n}'에 숨은 ${josa(petName(p),'을','를')} 찾았어요`);
   try{SFX('good');}catch(e){}confetti(24);toast(fast?`⚡ 번개 탐정! ${sec}초 만에 찾았다! '${h.n}' 쪽에 숨어 있었어요`:`🎉 찾았다! '${h.n}' 쪽에 숨어 있었어요 (${sec}초)`);}
 
@@ -14447,7 +14487,7 @@ function petPanel(){const p=petInit(),B=document.getElementById('petBody'),K=PET
     if(now-(p.patM||-999)<30){toast(`${josa(petName(p),'이','가')} 벌써 기분 좋아서 졸려 해요 😌`);petShow('pat');petMoodFlash('😌');return;}
     SFX('petcry');p.patM=now;p.joy=Math.min(100,p.joy+15);petAdd(0.5);save();toast(sleep?`💤 살살~ ${josa(petName(p),'이','가')} 자면서 방긋 웃어요`:`🤲 쓰담쓰담~ ${josa(petName(p),'이','가')} 기분이 좋아졌어요 💗`);petPanel();if(!sleep){petShow('pat');petMoodFlash('😌');petBurst(['💗','💗'])}});
   tap(A('ball'),pgBall);   /* 12-11 WP6PG */
-  tap(A('hide'),pgHideGo);   /* 12-11 WP6PG: 펫 창 안 숨바꼭질(집 그림) */
+  tap(A('hide'),wp8HideFull);   /* 12-13 WP8-3(지우 의견): 펫 창 안(작은 그림) 대신 집 지도 전체에서 숨바꼭질 */   /* 12-11 WP6PG: 펫 창 안 숨바꼭질(집 그림) */
   tap(A('bath'),pgBath);   /* 12-11 WP6PG */
   tap(A('trick'),()=>{F.innerHTML=pgTrickRow(p);   /* 12-10 4차 WP-B(스1): 재주 줄 — 하루 두 번 · 하나씩 차례로(petTrickRow) */
     F.querySelectorAll('[data-t]').forEach(el=>tap(el,()=>pgTrickChip(el.dataset.t)));});
@@ -14629,7 +14669,7 @@ function bondHearts(p){const l=bondLv(p),nx=BOND_LV[l],cur=BOND_LV[l-1],f=nx?Mat
 const BD={sit:0,gift:0};
 {const _ps=petStep;petStep=function(){_ps();const p=petS();if(!p||p.st<1||PH.hide||PETF.sleep||PETF.away)return;const l=bondLv(p),now=performance.now();
   // 단짝 2: 멈춰 있으면 지우 옆으로 와서 앉음
-  if(l>=2&&!P.moving&&now-PH.idle>2500&&!PH.trick){const tx=P.x+(PETF.dir>0?-34:34),ty=P.y+6;const k8=1-Math.pow(0.92,typeof DTF==='number'?DTF:1);PETF.x+=(tx-PETF.x)*k8;PETF.y+=(ty-PETF.y)*k8;BD.sit=1;}else BD.sit=0;   /* 12-11 WP6P: 화면 빠르기와 상관없이 같은 속도로 옆에 와 앉음 */
+  if(l>=2&&!P.moving&&now-PH.idle>2500&&!PH.trick&&!(wp8PetHome()&&Math.hypot(P.x-PETF.x,P.y-PETF.y)>140)){   /* 12-13 WP8-6: 집 안에선 지우가 펫 가까이 와서 멈췄을 때만 옆에 앉아요 */const tx=P.x+(PETF.dir>0?-34:34),ty=P.y+6;const k8=1-Math.pow(0.92,typeof DTF==='number'?DTF:1);PETF.x+=(tx-PETF.x)*k8;PETF.y+=(ty-PETF.y)*k8;BD.sit=1;}else BD.sit=0;   /* 12-11 WP6P: 화면 빠르기와 상관없이 같은 속도로 옆에 와 앉음 */
   // 단짝 3: 밖(공원·숲·동네)에서 하루 한 번 선물
   if(l>=3&&petInDG()&&DG.id!=='nest'){BD.gift=BD.gift||now;if(now-BD.gift>50000&&onceToday('petGift')){const id=pickR(['acorn','pebble','feather']);
       if(SV.bag.length<BAG_N){useTool('bag');SV.bag.push(id);save();toast(`🎁 ${josa(petName(p),'이','가')} ${ITEMS[id].e} ${ITEMS[id].n}${josa(ITEMS[id].n,'을','를').slice(-1)} 물어 왔어요! 가방에 넣었어요`);}
@@ -18328,7 +18368,11 @@ function wpe4BagTool(){const g=document.getElementById('bagGrid');if(!g||!g.pare
   for(const id of [null,...L]){const c=document.createElement('div');c.className='tlC'+(id===cur?' on':'');c.title=nmOf(id);
     c.innerHTML=id?`<img src="그림/코디/thumb_tool_${id}.png" alt="" draggable="false">`:'<span>🖐️</span>';
     tapSafe(c,()=>{if((outfit.tool||null)===id)return;tlHold(id);try{SFX('cloth');}catch(_){}toast(id?`✋ ${josa(nmOf(id),'을','를')} 손에 들었어요!`:'🖐️ 빈손이 됐어요');wpe4BagTool();});S.appendChild(c);}
-  if(!L.length){const i=document.createElement('i');i.textContent='동네 부탁을 들어주면 도구를 받아요';S.appendChild(i);}
+  /* 12-13 WP8-5(지우 의견): 아직 못 받은 도구도 줄 끝에 🔒 로 보여요. 누르면 받는 방법 큰 카드 */
+  const LKs=Object.keys(TL).filter(i=>!tlHas(i)&&WARD.some(w=>w.part==='tool'&&w.id===i));
+  if(!L.length&&LKs.length){const i=document.createElement('i');i.textContent='🔒 눌러서 받는 방법 보기 →';S.appendChild(i);}
+  else if(!L.length){const i=document.createElement('i');i.textContent='동네 부탁을 들어주면 도구를 받아요';S.appendChild(i);}
+  for(const id of LKs){const c=document.createElement('div');c.className='tlC wp8lk';c.title=nmOf(id)+' (잠김)';c.innerHTML=`<img src="그림/코디/thumb_tool_${id}.png" alt="" draggable="false"><b>🔒</b>`;tapSafe(c,()=>wp8TlHint(id));S.appendChild(c);}
   S.scrollLeft=sx;}
 document.head.insertAdjacentHTML('beforeend','<style id="wp7tl">#tlRow{display:flex;align-items:center;gap:10px;box-sizing:border-box;min-height:64px;margin:10px 0 0;padding:4px 10px;border:2px dashed #c9a97e;border-radius:14px;background:#fffdf6;color:#5a3e26}'
   +'#tlRow .tlL{flex:none;font-size:18px;line-height:1.15;white-space:nowrap}#tlRow .tlL small{display:block;font-size:16px;color:#8a6a4a;max-width:140px;overflow:hidden;text-overflow:ellipsis}'
@@ -18336,7 +18380,33 @@ document.head.insertAdjacentHTML('beforeend','<style id="wp7tl">#tlRow{display:f
   +'#tlRow .tlC{flex:none;width:52px;height:52px;box-sizing:border-box;border:3px solid #e0c9a3;border-radius:12px;background:#fffaf0;display:flex;align-items:center;justify-content:center;cursor:pointer}'
   +'#tlRow .tlC img{max-width:42px;max-height:42px;pointer-events:none}#tlRow .tlC span{font-size:28px}#tlRow .tlC.on{border-color:#e08a2a;background:#ffe9b8;box-shadow:0 0 0 2px #ffd76e}'
   +'#tlRow .tlS i{font-style:normal;font-size:16px;font-weight:bold;color:#8a6a4a;white-space:nowrap}'
-  +'#bagp #bagGrid .slot{aspect-ratio:auto;height:clamp(80px,calc((100vh - 380px) / 3),150px)}</style>');
+  +'#bagp #bagGrid .slot{aspect-ratio:auto;height:clamp(80px,calc((100vh - 420px) / 3),150px)}</style>');   /* 12-13 WP8-7d: 380 → 420 (가방 아래 '📗 도감' 단추 자리) */
+/* 12-13 WP8-5(지우 의견): 잠긴 도구 푸는 방법 — 큰 안내 카드(그림·이름·한 줄 요약·자세한 방법·지금까지 한 만큼) + 할 일 창 '🧰 도구 미션' 한 줄. 저장 칸 새로 안 만듦 */
+function wp8TlProg(id){try{if(id==='toolcan')return `지금 ${TLM().can.length}/2일`;if(id==='toolnet')return `지금 ${tlBugN()}/3가지`;if(id==='toolpan')return `지금 ${(SV.recipes||[]).length}/2가지`;
+  if(id==='toolglass')return SV.wq&&SV.wq.glasses===1?'안경 찾는 중':'';if(id==='toolrod')return typeof has==='function'&&has('bread')?'🍞 식빵을 가방에 넣었어요!':'';}catch(_){}return '';}
+function wp8TlNext(){const ids=Object.keys(TL).filter(i=>!tlHas(i)&&WARD.some(w=>w.part==='tool'&&w.id===i));if(!ids.length)return null;
+  const on=i=>{try{return i==='toolcan'?TLM().can.length>0:i==='toolnet'?tlBugN()>0:i==='toolpan'?(SV.recipes||[]).length>0:i==='toolglass'?!!(SV.wq&&SV.wq.glasses>=1):i==='toolrod'?(typeof has==='function'&&has('bread')):false;}catch(_){return false;}};
+  return ids.find(on)||ids[0];}
+function wp8TlHint(id){const T=TL[id];if(!T)return;const w=WARD.find(x=>x.part==='tool'&&x.id===id)||{name:'도구'};let y='';try{y=typeof T.y==='function'?T.y():T.y;}catch(_){}
+  let ov=document.getElementById('wp8Tl');if(!ov){ov=document.createElement('div');ov.id='wp8Tl';(document.getElementById('closet').parentNode).appendChild(ov);}
+  const pg=wp8TlProg(id);
+  ov.innerHTML=`<div class="w8c"><b class="w8T">🔒 ${escH(w.name)} 받는 방법</b><div class="w8Im"><img src="그림/코디/thumb_tool_${id}.png" alt="" draggable="false"></div>
+    <p class="w8S">${escH(T.s||'')}${pg?` <em>${escH(pg)}</em>`:''}</p><p class="w8Y">${escH(y)}</p><button class="ch w8Ok">알겠어요!</button></div>`;
+  ov.classList.add('show');try{SFX('tap');}catch(_){}const t0=performance.now();
+  const off=e=>{if(e){e.preventDefault();e.stopPropagation();}if(performance.now()-t0<350)return;ov.classList.remove('show');};
+  ov.querySelector('.w8Ok').onpointerdown=off;ov.onpointerdown=e=>{if(e.target===ov)off(e);};}
+function wp8TodoTool(){const L=document.getElementById('todoList');if(!L)return;const id=wp8TlNext();if(!id)return;const T=TL[id],pg=wp8TlProg(id);
+  const d=document.createElement('div');d.className='wp8TdTl';d.innerHTML=`<b>🧰 도구 미션</b><span>${escH(T.s||'')}${pg?` · ${escH(pg)}`:''}</span>`;tapSafe(d,()=>wp8TlHint(id));L.appendChild(d);}
+{const _ot=openTodo;openTodo=function(){const r=_ot.apply(this,arguments);try{wp8TodoTool();}catch(e){console.warn('WP8 도구 미션 줄',e);}return r;};}
+document.head.insertAdjacentHTML('beforeend','<style id="wp8tl">#wp8Tl{position:absolute;inset:0;z-index:61;display:none;align-items:center;justify-content:center;background:radial-gradient(#3a2614aa,#1a0f06dd)}#wp8Tl.show{display:flex}'
+  +'#wp8Tl .w8c{display:flex;flex-direction:column;align-items:center;gap:10px;box-sizing:border-box;width:min(560px,90vw);max-height:92vh;overflow-y:auto;background:radial-gradient(circle at 50% 35%,#fffdf3,#f3e3c6);border:4px solid #5a3e26;border-radius:28px;padding:20px 28px 18px;box-shadow:0 0 0 8px #f6d98a66,0 10px 30px #0008;font-family:Jua,"Malgun Gothic",sans-serif;color:#3b2a1c;text-align:center;animation:rwIn .35s ease-out}'
+  +'#wp8Tl .w8T{font-size:28px}#wp8Tl .w8Im{width:130px;height:130px;display:flex;align-items:center;justify-content:center;background:#fffaf0;border:3px solid #e0c9a3;border-radius:20px}#wp8Tl .w8Im img{max-width:112px;max-height:112px;opacity:.75}'
+  +'#wp8Tl .w8S{margin:0;font-size:24px;color:#8a4a12;line-height:1.3}#wp8Tl .w8S em{font-style:normal;display:inline-block;font-size:20px;color:#2f7a2a;background:#eaf7df;border:2px solid #b9e0a0;border-radius:999px;padding:0 12px}'
+  +'#wp8Tl .w8Y{margin:0;font-size:20px;line-height:1.45;word-break:keep-all}#wp8Tl .w8Ok{min-height:52px;min-width:160px;font:22px Jua,"Malgun Gothic",sans-serif;padding:0 24px;border-radius:16px;border:3px solid #5a3e26;background:#ffd76e;color:#3b2a1c;cursor:pointer}'
+  +'@media (max-height:800px){#wp8Tl .w8Im{width:104px;height:104px}#wp8Tl .w8Im img{max-width:90px;max-height:90px}#wp8Tl .w8T{font-size:25px}}'
+  +'#tlRow .tlC.wp8lk{position:relative;border-style:dashed;background:#f4ede0}#tlRow .tlC.wp8lk img{opacity:.45;filter:grayscale(1)}#tlRow .tlC.wp8lk b{position:absolute;right:-4px;bottom:-6px;font-size:18px;line-height:1}'
+  +'#todop .wp8TdTl{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box;min-height:44px;max-width:100%;margin:6px 0 0 8px;padding:2px 14px;border:2px dashed #c9a97e;border-radius:14px;background:#fffdf6;color:#5a3e26;font-size:16px;cursor:pointer;vertical-align:top}'
+  +'#todop .wp8TdTl b{flex:none;color:#8a4a12}#todop .wp8TdTl span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}</style>');
 function wpe4BagToolOld(){const g=document.getElementById('bagGrid');if(!g||!g.parentNode)return;let t=document.getElementById('wpe4BagTool');
   if(!t){t=document.createElement('div');t.id='wpe4BagTool';g.parentNode.insertBefore(t,g);}   /* 제목 줄 오른쪽(✕ 왼쪽)에 겹쳐 올려요 */
   const on=typeof outfit!=='undefined'&&outfit&&outfit.tool==='toolnet';
@@ -18693,6 +18763,10 @@ ACT['펫이 찾은 보물']=pwkPick;ACT['펫 원반 잔디밭']=pwkDiscGo;ACT['�
 }
 /* 12-11 6차 WP6-E(6-55): 왼손 모드 켜는 단추 — '나' 창 맨 아래 → 제목 줄 오른쪽(✕ 바로 옆) */
 #mep #wpfLeftyB{float:right;margin:-6px 8px 0 0;min-height:44px;box-sizing:border-box;display:flex;align-items:center}
+/* 12-13 WP8-1(지우 의견): 능력 칸 제목 줄에 '오늘 +12 / 20' 이 붙으면 칸이 줄어들지 않아 오른쪽 줄(똑똑·자연·용기)이 창 밖으로 잘렸음
+   → 두 줄 칸이 창 폭을 넘지 않게(minmax 0), 제목 줄은 넘치면 다음 줄로, 가로 화면에선 창을 넓힘(820 → 1100, 화면의 96%) */
+@media (min-width:561px){#mep #meList{grid-template-columns:repeat(2,minmax(0,1fr))}}#mep #meList{min-width:0}#mep .meWrap>*{min-width:0}#mep .mer .met{flex-wrap:wrap;row-gap:2px}
+@media (min-width:981px){#mep .pbox{width:min(1100px,96vw)!important}}#mep#mep #meInfo{font-size:16px}
 #dexp #dexInfo{min-width:0}   /* 840 폭에서 오른쪽 쪽에 가로 막대가 생기던 것(안내 칸 최소 폭 200px 때문) */
 #dexp#dexp .jnTL{font-size:max(1.3cqw,14px)}#dexp .jnToday{font-size:max(1.05cqw,14px)}#dexp .jnToday>b{font-size:max(1.15cqw,14px)}   /* '다음에 찾아볼 것'(16px) 바로 위 글이 840 폭에서 9~11px 로 남던 것 */
 #todop .tdl small{font-size:16px}
