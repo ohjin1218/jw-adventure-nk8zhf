@@ -1908,7 +1908,7 @@ addEventListener('unhandledrejection',e=>errNote(e.reason,'약속'));
     b.textContent=`🐞 오류 수첩 ${ERRBOOK.length}가지`+(ERRBOOK.length?'\n'+ERRBOOK.slice().reverse().map(o=>`${o.t} [${o.at}] ×${o.n} ${o.w}: ${o.m}`).join('\n'):'\n오류 없음 ✓');}catch(_){}},2000);}
 // ===== 2026-12-09 아이패드 실기기 대비 (아이패드점검표 9~12회차)
 const PC_KEYS=['jw_save','jw_outfit','jw_comics','jw_art','jw_pics','jw_comic_draft','fbDiff','fbTut','jw_slots','jw_save_prev','jw_outfit_prev'];
-PC_KEYS.push('jr_lv','jr_sync',...['bday','3j','gd','ad'].flatMap(id=>[id,id+'_s']).flatMap(id=>['easy','normal','hard'].map(l=>`jr_best_${id}_${l}`)));   // 12-10 2차 WP-F(구조 b12·약속 C-7): 리듬게임 최고 점수도 백업
+PC_KEYS.push('jr_lv','jr_sync',...['bday','3j','gd','ad'].flatMap(id=>[id,id+'_s']).flatMap(id=>['easy','easy4','normal','hard'].map(l=>`jr_best_${id}_${l}`)));   // 12-10 2차 WP-F(구조 b12·약속 C-7): 리듬게임 최고 점수도 백업
 // 9-1 사파리가 저장을 지웠으면(오래 안 열면 지워질 수 있음) 컴퓨터에 둔 한 부로 되살리기
 if(location.hash==='#pc'){window.PC_RESTORED=1;try{history.replaceState(null,'',location.pathname+location.search);}catch(_){}}   /* 12-11 6차 WP6-H(6-102): 사본으로 다시 열린 판 */
 (function(){if(/nosave/.test(location.search)||location.protocol!=='http:')return;let has=false;try{has=!!localStorage.getItem('jw_save');}catch(_){}if(has)return;
@@ -3207,7 +3207,7 @@ const TL={
     c:()=>tlBugN()>=3,b:()=>`🦋 이웃 언니 잠자리채를 빌렸어요! 곤충 3가지를 잡으면 물려준대요 (지금 ${tlBugN()}가지)`},
   toolflash:{w:'🔦 정전 밤에 손전등 찾기!',s:'🔦 정전 밤 손전등 찾기',y:'🔦 2일째부터 저녁 7시가 넘어 집에 있으면… 깜깜한 일이 생길지도? 아빠를 도와 손전등을 찾아요'},
   toolumb:{w:'🌧️ 비 오는 날 친구 돕기!',s:'🌧️ 비 오는 날 친구 돕기',y:'🌧️ 밖에서 비를 만나면 우산 없는 친구를 도와줘요. 친구 엄마가 우산을 주신대요'},
-  toolpan:{w:'🍳 요리 2가지 만들었어요!',s:'🍳 요리 2가지 하면',y:()=>`🍳 엄마 약속! 부엌에서 요리를 2가지 만들면 꼬마 프라이팬을 주신대요 (지금 ${(SV.recipes||[]).length}가지)`,
+  toolpan:{w:'🍳 요리 2가지 만들었어요!',s:'🍳 요리 2가지 하면',y:()=>`🍳 엄마 약속! 🌱 쉬운 요리 2가지를 만들면 꼬마 프라이팬을 주신대요 (지금 ${(SV.recipes||[]).length}가지)`,
     c:()=>(SV.recipes||[]).length>=2},
   toolglass:{w:'👓 할머니 안경 찾아 드림!',s:'👓 할머니 안경 찾기',y:'👵 동네 벤치 할머니의 돋보기안경을 찾아 드리면 옛날 돋보기를 주신대요 (할 일 → 동네 부탁)',
     c:()=>!!(SV.wq&&SV.wq.glasses===2)}};
@@ -5147,9 +5147,9 @@ function s3CookDay(){try{const q=x=>!!x&&typeof x==='object'&&x.d===SV.day&&t1Id
 function s3CookNew(L){if(CUR==='fhouse'||SV.day<=1||!Array.isArray(L)||!s3CookDay())return;const O=SV.ckOrd;if(!O||O.day!==SV.day||O.list!==L||O.s3)return;
   const m=L.find(o=>o.who==='mom');if(!m||m.done)return;const got=SV.recipes||[];O.s3=1;
   if(!got.includes(m.id)){if(!m.fix&&ITEMS[m.id])m.fix='🆕 '+ITEMS[m.id].n;save();return;}
-  const H=ckHave(),un=RECIPES.filter(r=>r.id!=='jamtoast'&&ITEMS[r.id]&&!got.includes(r.id)),ok=un.filter(r=>!missOf(r,H).length),d=L.find(o=>o.who==='dad'),base=ok.length?ok:un;
+  const H=ckHave(),un=RECIPES.filter(r=>ITEMS[r.id]&&!got.includes(r.id)),ok=un.filter(r=>!missOf(r,H).length),d=L.find(o=>o.who==='dad'),base=ok.length?ok:un;
   const pool=base.length>1&&d?base.filter(r=>r.id!==d.id):base;if(!pool.length){save();return;}
-  const r=pool[Math.floor(Math.random()*pool.length)];m.id=r.id;m.fix='🆕 '+ITEMS[r.id].n;
+  const P2=typeof ckEasyFirst==='function'?ckEasyFirst(pool):pool,r=P2[Math.floor(Math.random()*P2.length)];m.id=r.id;m.fix='🆕 '+ITEMS[r.id].n;
   if(d&&!d.done&&d.id===r.id){const alt=RECIPES.filter(x=>x.id!=='jamtoast'&&ITEMS[x.id]&&x.id!==r.id&&!missOf(x,H).length);if(alt.length){d.id=alt[Math.floor(Math.random()*alt.length)].id;delete d.out;}}
   save();}
 /* 12-10 3차 S3(가 T085·T059, 라 T055): 일기 '내일은' 약속 — 오늘 지킨(또는 오늘 날짜) 약속과 같은 것은 이틀 잇달아 안 씀. 노래 수첩 약속은 오늘 피아노를 친 날만.
@@ -6196,7 +6196,8 @@ function openRhythm(){
     document.getElementById('rhyClose').style.display=st&&st.running&&!paused?'none':'block';   // 연주 중엔 숨김 (12-10 WP6 음향 4: 멈춤 화면에선 '집으로'가 보임)
     const on=d.getElementById('resultScr')&&d.getElementById('resultScr').classList.contains('on');
     if(on&&!rhySeen){rhySeen=true;const c=st&&st.cnt,so=rhySong(w,d);let nm=(d.getElementById('hudTitle')||{}).textContent||'';if(so)nm=rhyName(so);let lv='easy';try{lv=w.localStorage.getItem('jr_lv')||'easy';}catch(_){}
-      rhyResult(d.getElementById('rGrade').textContent,(d.getElementById('rStars').textContent.match(/★/g)||[]).length,c?(c.perfect||0)+(c.great||0)+(c.good||0):null,{id:so&&so.id,lv,nm,sc:st?Math.round(st.score||0):0});}   /* 12-10 2차 WP-F: 곡은 영상 주소로(영어 제목이어도 별이 남음) · 점수도 넘김 */   /* 12-09 출시점검(구조 6): 맞힌 음 수도 넘김 */
+      if(lv==='easy4'&&st&&typeof rhyE4Res==='function')rhyE4Res(w,d,st,c?(c.perfect||0)+(c.great||0)+(c.good||0):0);   /* 12-13 WP9: 별을 읽기 전에 쉬움 4줄 별부터 */
+      rhyResult(d.getElementById('rGrade').textContent,(d.getElementById('rStars').textContent.match(/★/g)||[]).length,c?(c.perfect||0)+(c.great||0)+(c.good||0):null,{id:so&&so.id,lv:lv==='easy4'?'easy':lv,nm,sc:st?Math.round(st.score||0):0});}   /* 12-10 2차 WP-F: 곡은 영상 주소로(영어 제목이어도 별이 남음) · 점수도 넘김 */   /* 12-09 출시점검(구조 6): 맞힌 음 수도 넘김 */
     if(!on)rhySeen=false;
   }catch(_){}} ,400);
 }
@@ -6234,8 +6235,8 @@ function rhyGain(w,d){try{const v=d.getElementById('bg');if(!v||v.__jwHook)retur
 /* 마지막 음표 뒤 긴 끝부분을 기다리지 않게: 마지막 음표 2초 뒤 결과(노래는 뒤에서 작게) · 짧게 판은 끝 자리에서 1.5초 동안 줄이며 결과 */
 let RHY_OB=null;   /* 12-10 4차 WP-D(음5→인6): 이번 판을 시작할 때의 내 최고 점수 {st,k:'곡_단계',b,t} — 결과가 뜨면 리듬 창이 먼저 최고를 바꾸므로 미리 잡아 둠 */
 function rhyEnd(w,d,st){try{const so=rhySong(w,d);if(!so)return;
-  try{let l0='easy';try{l0=w.localStorage.getItem('jr_lv')||'easy';}catch(_){}const k=so.id+'_'+l0;
-    if(!RHY_OB||RHY_OB.st!==st||RHY_OB.k!==k||st.t<RHY_OB.t){let b=0;try{b=+(w.localStorage.getItem(`jr_best_${so.id}_${l0}`)||0);}catch(_){}const pr=pianoRec();b=Math.max(b||0,+((pr.best||{})[k])||0);RHY_OB={st,k,b,t:st.t};}
+  try{let l0='easy';try{l0=w.localStorage.getItem('jr_lv')||'easy';}catch(_){}const k=so.id+'_'+(l0==='easy4'?'easy':l0);
+    if(!RHY_OB||RHY_OB.st!==st||RHY_OB.k!==k||st.t<RHY_OB.t){let b=0;try{b=+(w.localStorage.getItem(`jr_best_${so.id}_${l0}`)||0);if(l0==='easy4'||l0==='easy')b=Math.max(b,+(w.localStorage.getItem(`jr_best_${so.id}_easy`)||0),+(w.localStorage.getItem(`jr_best_${so.id}_easy4`)||0));}catch(_){}const pr=pianoRec();b=Math.max(b||0,+((pr.best||{})[k])||0);RHY_OB={st,k,b,t:st.t};}
     RHY_OB.t=st.t;}catch(_){}
   if(so.__end){if(st.t>so.__end){w.__game.finish();if(rhyVol(w,0,1.5))setTimeout(()=>{try{if(!w.__game.state.running)d.getElementById('bg').pause();}catch(_){}},1600);else{try{d.getElementById('bg').pause();}catch(_){}}}return;}
   let lv='easy';try{lv=w.localStorage.getItem('jr_lv')||'easy';}catch(_){}const ch=so.charts&&so.charts[lv];if(!ch||!ch.length||st.idx<st.n)return;
@@ -6251,6 +6252,7 @@ function rhyDress(f){try{wpiRhySync(f);}catch(_){}try{const w=f.contentWindow,d=
   // 12-10 2차 WP-F(음향 4-①): 덧씌우기 전에 시작한 판도 위 제목을 바로 우리말로, 그 뒤로도 영어가 들어오면 바꿈
   {const ht=q('#hudTitle'),toKo=()=>{try{const s=rhySong(w,d),k=s?rhyName(s):'';if(k&&ht.textContent!==k)ht.textContent=k;}catch(_){}};if(ht){toKo();new w.MutationObserver(toKo).observe(ht,{childList:true,characterData:true,subtree:true});}}
   const h1=q('#startScr h1');if(h1)h1.innerHTML='🎹 지우의 피아노<small>노래에 맞춰 내려오는 음표를 톡!</small>';
+  try{if(typeof rhyE4Dress==='function')rhyE4Dress(w,d);}catch(_){}
   (w.SONGS||[]).forEach(rhyFill);rhyShortRow(w,d);rhyGain(w,d);   // 12-10 2차 WP-F: 쉬움 빈틈 채우기 · ⏱ 짧게 · 소리 −6dB
   // ③ 컴퓨터 키 안내(D F J K·Esc)·주소 줄은 빼고 우리말 한 줄 (예전 includes('아이패드') 는 키 안내 줄과 한 번도 안 맞았음, 글 A4)
   d.querySelectorAll('.help').forEach((h,i)=>{if(i)h.remove();else h.textContent='🎵 음표가 내려와 동그라미에 닿을 때 손가락으로 톡!';});
@@ -6262,7 +6264,7 @@ function rhyDress(f){try{wpiRhySync(f);}catch(_){}try{const w=f.contentWindow,d=
   const fix=()=>{d.querySelectorAll('.song span').forEach(s=>{const m=s.textContent.match(/^(\d+):(\d+)\s*·\s*BPM/);if(m)s.textContent=+m[1]?`${+m[1]}분 ${+m[2]}초`:`${+m[2]}초`;});const v=q('#syncVal');if(v&&/ ms$/.test(v.textContent))v.textContent=v.textContent.replace(/ ms$/,'');
     // 12-10 2차 WP-F(구조 b12·T074): 곡 카드 '최고 N점'은 고른 난이도 것만 보이고 바꾸면 사라짐 → 쉬움·보통·어려움 셋을 늘
     d.querySelectorAll('#songList .song').forEach((el,i)=>{const s=(w.SONGS||[])[i],b=el.querySelector('.best');if(!s||!b)return;
-      const t=[['easy','🌱 쉬움'],['normal','🌿 보통'],['hard','🔥 어려움']].map(([l,n])=>{let x=0;try{x=+(w.localStorage.getItem(`jr_best_${s.id}_${l}`)||0);}catch(_){}return `<div>${n} ${x?x.toLocaleString()+'점':'–'}</div>`;}).join('');
+      const t=[['easy','🌱 쉬움'],['normal','🌿 보통'],['hard','🔥 어려움']].map(([l,n])=>{let x=0;try{x=+(w.localStorage.getItem(`jr_best_${s.id}_${l}`)||0);if(l==='easy')x=Math.max(x,+(w.localStorage.getItem(`jr_best_${s.id}_easy4`)||0));}catch(_){}return `<div>${n} ${x?x.toLocaleString()+'점':'–'}</div>`;}).join('');
       if(b.innerHTML!==t){b.innerHTML=t;b.style.cssText='line-height:1.35;font-size:12px';}});};
   new w.MutationObserver(fix).observe(d.getElementById('startScr'),{childList:true,subtree:true,characterData:true});
   const sel=q('#lvList button.sel')||q('#lvList button');if(sel)sel.click();fix();
@@ -6270,7 +6272,7 @@ function rhyDress(f){try{wpiRhySync(f);}catch(_){}try{const w=f.contentWindow,d=
   const rs=d.getElementById('resultScr');
   new w.MutationObserver(()=>{try{if(!rs.classList.contains('on'))return;const st=w.__game.state,c=st.cnt||{},hit=(c.perfect||0)+(c.great||0)+(c.good||0);
     T('#rAcc',`${hit} / ${st.n}`);const b=q('#rBest');if(b&&b.textContent==='최고 기록 갱신!')b.textContent='최고 기록을 넘었어요! 🎉';if(b&&!b.textContent.trim()&&hit>0)b.textContent='🏅 이 곡 첫 기록이에요!';
-    let lv='easy';try{lv=w.localStorage.getItem('jr_lv')||'easy';}catch(_){}const m=q('#rMsg');if(m&&lv==='easy'&&/쉬움으로 연습/.test(m.textContent))m.textContent='처음엔 다 그래요! 한 번 더 해 볼까요? 🌱';}catch(_){}}).observe(rs,{attributes:true,attributeFilter:['class']});
+    let lv='easy';try{lv=w.localStorage.getItem('jr_lv')||'easy';}catch(_){}if(lv==='easy4'&&typeof rhyE4Res==='function')rhyE4Res(w,d,st,hit);const m=q('#rMsg');if(m&&(lv==='easy'||lv==='easy4')&&/쉬움으로 연습/.test(m.textContent))m.textContent='처음엔 다 그래요! 한 번 더 해 볼까요? 🌱';}catch(_){}}).observe(rs,{attributes:true,attributeFilter:['class']});
   // ⑦ 판정 글자 우리말 · 판정선 아래 F·J 글자 빼기 (그리는 순간에만 바꿈)
   const cx=d.getElementById('cv').getContext('2d'),ft=cx.fillText,KO={PERFECT:'최고!',GREAT:'멋져!',GOOD:'좋아!',MISS:'앗!',COMBO:'연속'};
   cx.fillText=function(t,...a){if(t==='D'||t==='F'||t==='J'||t==='K')return;return ft.call(this,KO[t]||t,...a);};
@@ -6302,9 +6304,9 @@ function rhyResult(g,s,hit,o){o=o||{};if(hit===0){rhyDone={g,s,zero:1};return;} 
   try{const f=document.querySelector('#rhy iframe');if(f){f.style.pointerEvents='none';let done=0;
       const on=()=>{if(done)return;done=1;removeEventListener('pointerup',up,true);if(f.isConnected)f.style.pointerEvents='';},up=()=>setTimeout(on,400);
       addEventListener('pointerup',up,true);setTimeout(on,1500);
-      f.addEventListener('load',()=>{try{const L=f.contentDocument.getElementById('lvList'),lv=['easy','normal','hard'].includes(SV.rhyLv)?SV.rhyLv:'easy',B=L&&L.querySelector(`button[data-lv="${lv}"]`);
+      f.addEventListener('load',()=>{try{const L=f.contentDocument.getElementById('lvList'),lv=['easy','normal','hard'].includes(SV.rhyLv)?SV.rhyLv:'easy',B=L&&(L.querySelector(`button[data-lv="${lv==='easy'?'easy4':lv}"]`)||L.querySelector(`button[data-lv="${lv}"]`));
         if(B&&!B.classList.contains('sel'))B.click();   /* 저장을 끈 시험판(?nosave)에선 바깥에서 jr_lv 를 못 씀 → 창 안 단추로 */
-        if(L)L.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&e.isTrusted&&b.dataset.lv){SV.rhyLv=b.dataset.lv;save();}});}catch(_){}});}}catch(e){console.warn('S2 리듬 첫 화면',e);}
+        if(L)L.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&e.isTrusted&&b.dataset.lv){SV.rhyLv=b.dataset.lv==='easy4'?'easy':b.dataset.lv;save();}});}catch(_){}});}}catch(e){console.warn('S2 리듬 첫 화면',e);}
   return r;};}
 function closeRhythm(){
   clearInterval(rhyTimer);const box=document.getElementById('rhy'),f=box.querySelector('iframe');
@@ -7022,8 +7024,8 @@ function ckOrders(){if(CUR==='fhouse'){const f=frS();return f.ord&&f.ord.day===S
   const o=SV.ckOrd;if(o&&o.day===SV.day&&o.list)return o.list;
   /* WP1 1차 개선: 첫날은 생일 주문 고정 · 2일째부터 지금 부엌·가방 재료로 만들 수 있는 요리만 · 3일째부터 가끔(30%) 아빠가 밖 재료 1개 필요한 요리 */
   if(SV.day<=1){SV.ckOrd={day:SV.day,list:[{who:'mom',id:'pancake',done:0,fix:'🎂 생일 팬케이크'},{who:'dad',id:'chocomilk',done:0,fix:'🍫 초코우유'}]};save();return SV.ckOrd.list;}
-  const H=ckHave(),got=SV.recipes||[],all=RECIPES.filter(r=>r.id!=='jamtoast'&&ITEMS[r.id]),ok=all.filter(r=>!missOf(r,H).length),pool=ok.length>=2?ok:all,
-    kn=pool.filter(r=>got.includes(r.id)),un=pool.filter(r=>!got.includes(r.id));
+  const H=ckHave(),got=SV.recipes||[],all=RECIPES.filter(r=>ITEMS[r.id]),ok=all.filter(r=>!missOf(r,H).length),pool=ok.length>=2?ok:all,
+    kn=pool.filter(r=>got.includes(r.id)),un=(u=>typeof ckUnOpen==='function'?ckUnOpen(u):u)(pool.filter(r=>!got.includes(r.id)));
   const any=a=>a[Math.floor(Math.random()*a.length)];const a=any(kn.length?kn:pool),bl=(un.length?un:pool).filter(r=>r!==a);let b=bl.length?any(bl):any(all.filter(r=>r!==a)),out=null;
   if(SV.day>=3&&Math.random()<.3){const L=all.filter(r=>{const m=missOf(r,H);return r!==a&&m.length===1&&!Array.isArray(m[0])&&ITEMS[m[0]]&&ITEMS[m[0]].c&&ITEMS[m[0]].c!=='요리';});
     if(L.length){b=any(L);out=missOf(b,H)[0];}}
@@ -7031,11 +7033,11 @@ function ckOrders(){if(CUR==='fhouse'){const f=frS();return f.ord&&f.ord.day===S
 function ckTop(){const R=ckRank(),el=document.getElementById('kxRank');
   if(el)el.innerHTML=`${R.r[1]} ${R.r[2]} · ⭐ ${R.s}${R.nx?`<i><u style="width:${Math.round(R.f*100)}%"></u></i>`:''}`;
   const O=document.getElementById('kxOrd');if(!O)return;const got=SV.recipes||[];
-  O.innerHTML=ckOrders().map((o,i)=>{const kn=got.includes(o.id)||o.who==='fr'||!!o.fix;return `<div class="kxTk${o.done?' done':''}" data-i="${i}"><img class="kxFace" src="그림/${o.who}_front.png" alt="">
+  O.innerHTML=ckOrders().map((o,i)=>{const kn=got.includes(o.id)||o.who==='fr'||!!o.fix||(CUR!=='fhouse'&&typeof ckOpen==='function'&&ckOpen(o.id));return `<div class="kxTk${o.done?' done':''}" data-i="${i}"><img class="kxFace" src="그림/${o.who}_front.png" alt="">
     <img class="kxTkP${kn?'':' sil'}" src="${ckDishSrc(o.id)}" alt=""><div class="kxTkT"><b>${ckWho(o.who)}의 주문</b><span>${kn?(o.fix||ITEMS[o.id].n):'??? (힌트 보기)'}</span><small>${o.done?'고마워요! 💕':'🎁 ⭐+1 · 💗+2'}</small></div></div>`;}).join('');
   O.querySelectorAll('.kxTk').forEach(d=>tap(d,()=>{const o=ckOrders()[+d.dataset.i],r=RECIPES.find(x=>x.id===o.id),nm=ckWho(o.who);
     if(o.done){ckxMom(`${nm} 주문은 벌써 만들어 줬어! 최고야`);return;}
-    if((SV.recipes||[]).includes(o.id)||o.fix){ckxAuto(o.id,nm);return;}
+    if((SV.recipes||[]).includes(o.id)||o.fix||(CUR!=='fhouse'&&typeof ckOpen==='function'&&ckOpen(o.id))){ckxAuto(o.id,nm);return;}
     const ou=o.out&&ITEMS[o.out]?`\n🧺 ${ITEMS[o.out].e} ${josa(ITEMS[o.out].n,'은','는')} ${ITEMS[o.out].c}에 있어요 — 재료 찾으러 가기!`:'';
     ckxMom(`${nm}가 먹고 싶은 건… 💡 ${r.h} (${WAYS[r.w].e} ${WAYS[r.w].n.replace(/ *\(.*\)/,'')})${ou}`);}));}
 // 아는 요리를 고르면 가방 속 재료를 쟁반에 자동으로 + 방법도 골라 줌
@@ -18941,6 +18943,154 @@ html body #toast{white-space:pre-line;width:max-content;max-width:min(86vw,920px
   window.rotCheck=chk;
   addEventListener('resize',chk);addEventListener('orientationchange',()=>setTimeout(chk,200));setInterval(chk,700);chk();
 })();
+</script>
+<script>
+/* ===== 12-13 WP9 요리 난이도·단계 / 리듬게임 쉬움 4줄 (이 묶음 코드는 이 블록 안에만, 기존 함수는 감싸기만) =====
+   설계: 보고_개선6차/WP8_설계_요리_리듬.md (사용자 승인: "요리랑 리듬게임 지금 제안한 거 좋네")
+   저장 영향: 새 저장 칸 없음. SV.once.ckT2 / SV.once.ckT3 (처음 열릴 때 축하 한 번)만 더해짐. 리듬 기록은 easy4 를 '쉬움'으로 모음 */
+/* ---------- 1) 새 재료·새 요리 ---------- */
+ITEMS.shopjam={n:'병 딸기잼',e:'🍓',c:'식료품 선반'};
+if(!KITCHEN_ING.includes('shopjam'))KITCHEN_ING.push('shopjam');
+{const r=RECIPES.find(x=>x.id==='jamtoast');if(r){r.need=['bread',['strawjam','applejam','bluejam','shopjam']];r.h='빵에 잼을 쓱쓱 발라요 (선반에 딸기잼이 있어요. 직접 만든 잼도 돼요!)';}}
+ITEMS.fruitskewer={n:'과일 꼬치',e:'🍡',food:1,d:'딸기랑 바나나를 번갈아 꽂았어요'};
+if(!RECIPES.some(r=>r.id==='fruitskewer'))RECIPES.push({id:'fruitskewer',w:'hand',need:['strawberry','banana'],opt:['apple'],h:'딸기와 바나나를 꼬치에 번갈아 쏙쏙 꽂아요'});
+CK_RS.fruitskewer=[{k:'chop',id:'banana',t:'바나나를 동글동글 썰어요',n:3},{k:'chop',id:'apple',t:'사과를 한 입 크기로 썰어요',n:2,opt:1},
+  {k:'shake',id:'strawberry',into:'plate',t:'꼬치에 딸기·바나나를 4개 꽂아요',amt:4,u:'개',img:'dish_fruitskewer',nm:'🍡 꼬치 꽂기'},
+  {k:'plate',t:'예쁜 접시에 담아요'}];
+CK_INFO.fruitskewer=[5,'꼬치 끝은 뾰족하니까 어른이랑 같이 꽂아요'];
+
+/* ---------- 2) 난이도 표 · 단계 열림 ---------- */
+/* 1 = 🌱 쉬운 요리(처음부터 공개)  2 = 🍳 보통  3 = 👑 도전.
+   섬·하늘섬·가을 요리는 12-13 실제 채점 단계를 세어 정함: 3단계 이하·쉬운 놀이(썰기·붓기·섞기)만 = 1, 3~4단계 또는 달걀·굽기·볶기·끓이기 한 번 = 2, 5단계 이상 = 3
+   (구름 젤리·달 떡 [붓기·붓기·섞기], 물방울 주스 [붓기·섞기], 블루베리 스무디 [썰기·붓기·섞기] = 1 · 펫/노을 쿠키·별 푸딩 [붓기·달걀·섞기], 블루베리잼 [넣기·끓이기], 군밤 [굽기], 버터콘 [썰기·바르기·볶기], 콘·단호박 수프 4단계 = 2 · 민트초코 6단계 = 3) */
+const CK_LV={jamtoast:1,riceball:1,bananamilk:1,fruitskewer:1,
+  friedegg:2,sandwich:2,honeytoast:2,applejam:2,strawjam:2,bluejam:2,grilledcheese:2,potatostir:2,
+  hotcoco:2,chocomilk:2,smoothie:2,fruitsalad:2,petcookie:2,
+  scramble:3,frenchtoast:3,potatosoup:3,eggroll:3,macncheese:3,omelet:3,pancake:3,bluepancake:3,
+  friedrice:3,tomatoegg:3,tomatopasta:3,gimbap:3,
+  cloudjelly:1,moonmochi:1,dropjuice:1,bluesmoothie:1,
+  sunbcookie:2,starpudding:2,roastchestnut:2,buttercorn:2,cornsoup:2,pumpkinsoup:2,
+  mintchoco:3};
+function ckLv(id){return CK_LV[id]||2;}
+const CK_LVN={1:['🌱','쉬운 요리','쉬움'],2:['🍳','보통 요리','보통'],3:['👑','도전 요리','도전']};
+function ckStarsTxt(lv){return '★'.repeat(lv)+'☆'.repeat(3-lv);}
+/* 바깥 재료(블루베리·옥수수·섬 열매 등)가 꼭 있어야 하는 요리 — 단계 열림 대신 지금처럼 '만들면 공개' (별 표시만) */
+function ckOut(id){const r=RECIPES.find(x=>x.id===id);if(!r)return false;return r.need.some(n=>{const a=Array.isArray(n)?n:[n];return !a.some(x=>KITCHEN_ING.includes(x)||RECIPES.some(q=>q.id===x));});}
+function ckMade(lv){return (SV.recipes||[]).filter(id=>ckLv(id)===lv).length;}
+function ckTierOpen(lv){if(lv<=1)return true;
+  if(lv===2)return ckMade(1)>=2||(SV.recipes||[]).length>=2;   /* 옛 저장: 이미 2가지 넘게 만든 아이는 바로 열림 */
+  return ckMade(2)>=3||ckMade(3)>=1;}
+function ckOpen(id){return (SV.recipes||[]).includes(id)||(!ckOut(id)&&ckTierOpen(ckLv(id)));}
+function ckUnOpen(a){try{const t=a.filter(r=>ckOpen(r.id));return t.length?t:a;}catch(_){return a;}}
+function ckEasyFirst(a){try{const o=a.filter(r=>ckOpen(r.id)),b=o.length?o:a,m=Math.min(...b.map(r=>ckLv(r.id)));return b.filter(r=>ckLv(r.id)===m);}catch(_){return a;}}
+
+/* ---------- 3) 너그러움 (단계가 시작될 때 그 단계 값을 다시 정함) + 솜씨 버그 바로잡기 ---------- */
+const CK_EASE={1:{z:2.2,k:.6,f:.6,show:2},2:{z:1.4,k:.8,f:.3,show:1.5},3:{z:1.25,k:.85,f:.2,show:1}};
+function ckEaseLv(){try{if(!KX||!KX.r)return 2;if(KX.__lvId===KX.r.id)return KX.__lv;let lv=ckLv(KX.r.id);
+  try{const o=ckOrders().find(x=>x.id===KX.r.id&&!x.done);if(o&&o.fix)lv=1;}catch(_){}   /* 첫날 생일 팬케이크·S3 '🆕 새 요리' = 엄마랑 같이 → ★ 너그러움 */
+  KX.__lvId=KX.r.id;KX.__lv=lv;return lv;}catch(_){return 2;}}
+function ckEase(){return CK_EASE[ckEaseLv()]||CK_EASE[2];}
+{const _s=ckxStep;ckxStep=function(){
+  if(KX){if(KX.slow0==null){KX.slow0=KX.slow;KX.zone0=KX.zone;KX.calm0=KX.calm;}KX.slow=KX.slow0;KX.zone=KX.zone0;KX.calm=KX.calm0;}
+  const r=_s.apply(this,arguments);
+  try{const s=KX&&KX.ph==='play'&&KX.steps&&KX.steps[KX.si];if(!s||s.__ez)return r;s.__ez=1;
+    const E=ckEase(),sl=KX.slow0,k=sl*E.k,z=KX.zone0*E.z;   /* 솜씨가 오르면 sl 이 작아짐 → 곱하기라서 '느려짐'(예전엔 나누기라 빨라졌음) */
+    if(s.k==='chop'){s.speed=0.75*k;s.tol=Math.min(.16,0.07*z);}
+    if(s.k==='crack'){const h=Math.min(.25,0.10*z);s.z0=0.65-h;s.z1=0.65+h;s.speed=1.25*k;}
+    if(s.k==='pour'){s.tol=Math.min(.2,0.07*z);s.rate=0.32*k;}
+    if(s.k==='fry'&&s.notes){s.win=Math.min(.4,0.17*z);s.notes.forEach((n,i)=>{n.t=1.6+i*0.62/k;});}   /* 판정 칸 0.4초 넘으면 '엇!'(0.45) 칸과 겹침 */
+    if(s.k==='grill'){s.lo=Math.max(22,35-(z-1)*12);s.hi=Math.min(80,70+(z-1)*12);}
+    if(s.k==='hand'&&s.show)s.show+=E.show;
+    if(s.k==='rub'&&s.secs)s.secs=s.secs/E.k;
+    KX.slow=(s.k==='grill'||s.k==='roll'||s.k==='hand')?1/k:sl;   /* 굽기·말기는 그리는 중에 1/KX.slow 만큼 익음·말림 → 그 단계 동안만 */
+    KX.zone=(s.k==='roll'||s.k==='mix'||s.k==='rub'||s.k==='hand')?z:KX.zone0;
+    KX.calm=(s.k==='grill'||s.k==='boil')?Math.max(.3,KX.calm0*E.k):KX.calm0;
+  }catch(e){console.warn('WP9 요리 너그러움',e);}return r;};}
+/* 바닥 점수: ★ 0.6(→ 평균 0.55 넘어 별 2개 보장) · ★★ 0.3 · ★★★ 0.2 — 가장 바깥 감싸기라 콤보·까닭이 이 점수로 돌아감 */
+{const _f=ckxFin;ckxFin=function(score,msg){try{if(typeof score==='number'&&KX&&KX.r)score=Math.max(score,ckEase().f);}catch(_){}return _f.call(this,score,msg);};}
+/* ★ 요리엔 빨리 배달 시계를 붙이지 않음 · ★★★ 는 시간 1.3배 */
+{const _f=ckFastOn;ckFastOn=function(o){try{if(o&&ckLv(o.id)===1)return false;}catch(_){}return _f.apply(this,arguments);};}
+{const _s=ckxSteps;ckxSteps=function(){const r=_s.apply(this,arguments);try{if(KX&&KX.ordPend&&KX.r&&ckLv(KX.r.id)===3&&KX.ordLim)KX.ordLim=Math.round(KX.ordLim*1.3);}catch(_){}return r;};}
+
+/* ---------- 4) 과일 꼬치 '꽂기' 화면: 접시 위 꼬치 그림이 꽂을수록 진해짐 (딸기·바나나 번갈아) ---------- */
+{const _d=ckDrawShake;ckDrawShake=function(g,s,dt,now,el){if(!(KX&&KX.r&&KX.r.id==='fruitskewer'))return _d.apply(this,arguments);
+  const im=s.img,id0=s.id;s.img=null;s.pt=[];s.id=(s.cnt||0)%2?'banana':'strawberry';try{_d.call(this,g,s,dt,now,el);}finally{s.img=im;s.id=id0;}
+  const f=Math.min(1,(s.cnt||0)/(s.amt||4)),pop=s.tShake&&now-s.tShake<220?1+0.08*Math.sin((now-s.tShake)/220*Math.PI):1;
+  g.save();g.globalAlpha=0.18+0.82*f;ckDrawImg(g,'dish_fruitskewer',688,425,330*pop);g.restore();};}
+{const _h=ckxHud;ckxHud=function(){const r=_h.apply(this,arguments);try{const s=KX&&KX.steps&&KX.steps[KX.si];if(s&&s.k==='shake'&&KX.r&&KX.r.id==='fruitskewer'){const b=document.querySelector('#kxBtns .go');if(b)b.textContent='🍡 톡! 꽂기';const c=[...document.querySelectorAll('#kxBtns .ch')].find(x=>/다 넣었어요/.test(x.textContent));if(c)c.textContent='✅ 다 꽂았어요';}}catch(_){}return r;};}
+
+/* ---------- 5) 요리책: 단계별(🌱→🍳→👑) 머리줄 + 카드마다 난이도 배지 · 공개 카드는 눌러서 재료 담기 ---------- */
+ckxBook=function(){const B=document.getElementById('kxBook'),got=SV.recipes||[],best=SV.ckBest||{};B.style.display='';document.getElementById('kxSel').style.display='none';
+  B.querySelector('.kxBT').innerHTML=`📖 요리책 <b>${got.length}/${RECIPES.length}</b> · 모은 별 ⭐ <b>${Object.values(best).reduce((a,v)=>a+v,0)}</b>/${RECIPES.length*3}`;
+  const card=r=>{const lv=ckLv(r.id),h=got.includes(r.id),op=ckOpen(r.id),sh=h||op,st=best[r.id]||0,N=CK_LVN[lv];
+    return `<div class="kxRc${sh?'':' no'}${!h&&op?' nw':''}" data-id="${r.id}"><i class="kxLvB l${lv}">${N[2]}</i><div class="kxRcP"><img src="${ckDishSrc(r.id)}" alt=""></div><b>${sh?ITEMS[r.id].n:'???'}</b><i class="kxRcW">${WAYS[r.w].e} ${WAYS[r.w].n.replace(/ *\(.*\)/,'')}</i>
+      <span class="kxRcS">${h?'★'.repeat(st)+'☆'.repeat(3-st):op?'🆕 처음 해 봐요':''}</span><small>${sh?r.need.map(n=>ITEMS[Array.isArray(n)?n[0]:n].e).join(' '):'💡 '+r.h}</small></div>`;};
+  let html='';[1,2,3].forEach(lv=>{const L=RECIPES.filter(r=>ITEMS[r.id]&&ckLv(r.id)===lv).map((r,i)=>[r,i]).sort((a,b)=>(ckOpen(a[0].id)?0:1)-(ckOpen(b[0].id)?0:1)||a[1]-b[1]).map(x=>x[0]);if(!L.length)return;const N=CK_LVN[lv],op=ckTierOpen(lv);
+    const lk=op?'':lv===2?`<span class="kxLvLk">🔒 쉬운 요리 2가지 하면 열려요 (지금 ${Math.min(2,ckMade(1))}/2)</span>`:`<span class="kxLvLk">🔒 보통 요리 3가지 하면 열려요 (지금 ${Math.min(3,ckMade(2))}/3)</span>`;
+    html+=`<div class="kxLvH l${lv}">${N[0]} ${N[1]} <i>${ckStarsTxt(lv)}</i>${lk}</div>`+L.map(card).join('');});
+  B.querySelector('.kxBL').innerHTML=html;B.querySelector('.kxBL').scrollTop=0;
+  B.querySelectorAll('.kxRc:not(.no)').forEach(d=>tap(d,()=>ckxAuto(d.dataset.id)));
+  ckxMom(got.length?'카드를 누르면 재료를 쟁반에 담아 줄게!':'🌱 쉬운 요리 카드를 누르면 재료를 쟁반에 담아 줄게!');};
+/* 고르기 화면: 처음엔 엄마가 쉬운 요리부터 권하고 요리책 단추가 한 번 반짝 */
+{const _p=ckxPick;ckxPick=function(){const r=_p.apply(this,arguments);try{if(KX&&!KX.pot.length&&CUR!=='fhouse'&&ckMade(1)<2&&(SV.recipes||[]).length<2){
+    const pk=(ckOrders()||[]).some(o=>o.fix&&!o.done&&o.id==='pancake');
+    ckxMom(pk?'생일 팬케이크도 좋고, 🌱 쉬운 요리도 좋아! 요리책을 눌러 봐!':'처음엔 🌱 쉬운 요리부터 해 볼까? 요리책을 눌러 봐!');
+    if(!KX.__bk){KX.__bk=1;const b=document.getElementById('kxBookB');if(b){b.classList.remove('kxBlink');void b.offsetWidth;b.classList.add('kxBlink');}}}}catch(e){console.warn('WP9 고르기',e);}return r;};}
+/* 순서 카드: '⏱ 약 N분' 옆에 난이도 */
+{const _i=ckInfoLine;ckInfoLine=function(){let h='';try{h=_i.apply(this,arguments)||'';}catch(_){}try{if(!KX||!KX.r)return h;const lv=ckEaseLv(),rl=ckLv(KX.r.id),N=CK_LVN[lv];
+  const t=`<span class="kxLvC">난이도 ${ckStarsTxt(lv)} ${lv<rl?'엄마랑 쉽게':N[2]}</span>`;return h?h.replace(/<\/div>\s*$/,t+'</div>'):`<div class="kxCT">${t}</div>`;}catch(e){return h;}};}
+/* 오늘의 주문 표: 작은 난이도 별(회색) */
+{const _t=ckTop;ckTop=function(){const r=_t.apply(this,arguments);try{const O=document.getElementById('kxOrd');if(O){const L=ckOrders()||[];O.querySelectorAll('.kxTk').forEach(d=>{const o=L[+d.dataset.i];if(!o||d.querySelector('.kxLvS'))return;
+    const lv=o.fix?1:ckLv(o.id);d.insertAdjacentHTML('beforeend',`<em class="kxLvS" title="난이도">${ckStarsTxt(lv)}</em>`);});}}catch(e){console.warn('WP9 주문 난이도',e);}return r;};}
+/* 결과: 단계가 처음 열린 판에 한 번 축하 (옛 저장은 처음 요리할 때 한 번) */
+{const _d=ckxDone;ckxDone=function(){const r=_d.apply(this,arguments);try{if(CUR==='fhouse')return r;SV.once=SV.once||{};const add=[];
+    if(ckTierOpen(2)&&!SV.once.ckT2){SV.once.ckT2=1;add.push(['🍳 보통 요리가 열렸어요! 요리책을 봐요','우와, 쉬운 요리 잘하네! 이제 🍳 보통 요리도 해 볼까?']);}
+    if(ckTierOpen(3)&&!SV.once.ckT3){SV.once.ckT3=1;add.push(['👑 도전 요리가 열렸어요! 요리책을 봐요','이제 👑 도전 요리도 해 볼 수 있겠다! 엄마랑 같이 하자']);}
+    if(add.length){save();const R=document.getElementById('kxRes'),G=R&&R.querySelector('.kxGain'),h=add.map(a=>`<span class="u">${a[0]}</span>`).join('');
+      if(G)G.insertAdjacentHTML('beforeend',h);else{const w=R&&(R.querySelector('.kxWhy')||R.querySelector('.kxRows'));if(w)w.insertAdjacentHTML('afterend',`<div class="kxGain">${h}</div>`);}
+      setTimeout(()=>{try{if(KX)ckxMom(add[add.length-1][1]);}catch(_){}},300);}}catch(e){console.warn('WP9 단계 열림',e);}return r;};}
+document.head.insertAdjacentHTML('beforeend','<style id="wp9Ck">#ckx .kxBL .kxLvH{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:.5cqw 1cqw;margin:.6cqw 0 -.2cqw;font-size:max(17px,1.8cqw);font-weight:900;color:#5a3e26}#ckx .kxBL .kxLvH:first-child{margin-top:0}'
+  +'#ckx .kxLvH>i{font-style:normal;color:#a89a88;font-size:.85em;letter-spacing:.08em}#ckx .kxLvLk{font-size:max(16px,1.35cqw);font-weight:800;color:#7a6a58;background:#efe7da;border-radius:99px;padding:.15cqw 1cqw}'
+  +'#ckx .kxRc .kxLvB{position:absolute;top:.45cqw;right:.45cqw;z-index:1;font-style:normal;font-size:16px;font-weight:800;line-height:1;padding:3px 7px;border-radius:99px;background:#ece6dc;color:#6b5a48;border:1px solid #d6cbbb}'
+  +'#ckx .kxRc .kxLvB.l1{background:#e6f2dc;color:#3f6a2a;border-color:#bcd7a8}#ckx .kxRc .kxLvB.l3{background:#efe2f0;color:#6a3f72;border-color:#d4bcd8}'
+  +'#ckx#ckx .kxRc.nw{border-color:#9bcf7a;box-shadow:0 .42cqw 0 #bcd7a8}#ckx#ckx .kxRc.nw .kxRcS{color:#3f7a2a;font-size:max(16px,1.35cqw);letter-spacing:0}'
+  +'#ckx .kxCT .kxLvC{font-size:max(16px,1.4cqw);color:#5a4a3a;background:#f1ece4;border-color:#d6cbbb}#ckx .kxTk .kxLvS{position:absolute;top:.35cqw;right:.7cqw;font-style:normal;font-size:16px;line-height:1;color:#a89a88;letter-spacing:.04em;pointer-events:none}#ckx .kxTk.done .kxLvS{display:none}'
+  +'#kxBookB.kxBlink{animation:kxBlk .75s ease-in-out 3}@keyframes kxBlk{50%{transform:scale(1.08);box-shadow:0 0 0 .4cqw #ffd54a}}</style>');
+
+/* ---------- 6) 리듬게임 쉬움 4줄 (리듬게임 폴더는 그대로, 창 안 SONGS·단추만) ---------- */
+const RHY_E4={on:true,spd:2.4};   /* 내려오는 시간(초). 2.1=예전 쉬움, 1.65=보통 */
+function rhyLvN(l){return l==='easy4'?'easy':(['easy','normal','hard'].includes(l)?l:'easy');}
+/* 쉬움 악보(빈틈 채운 뒤)의 '시각'은 그대로, 줄만 보통 악보에서 빌려 4줄로 흩음 */
+function rhyE4(s){try{if(!s||!s.charts)return;const C=s.charts;if(Object.prototype.hasOwnProperty.call(C,'easy4'))return;
+  const e=(C.easy||[]).slice().sort((a,b)=>a[0]-b[0]),n=(C.normal||[]).slice().sort((a,b)=>a[0]-b[0]);if(!e.length)return;
+  let j=0,prev=-1;const out=e.map(([t,l],i)=>{while(j<n.length-1&&n[j+1][0]<=t)j++;
+    const c=[n[j],n[j+1]].filter(x=>x&&Math.abs(x[0]-t)<=.06)[0];
+    let L=c?c[1]:(l<=1?0:2)+(i%2);
+    if(L===prev&&e[i-1]&&t-e[i-1][0]<.7)L=(L+2)%4;   /* 같은 줄 연타 줄이기 */
+    prev=L;return [t,L];});
+  Object.defineProperty(C,'easy4',{value:out,writable:true,enumerable:true,configurable:true});
+}catch(e){console.warn('rhyE4',e);}}
+function rhyE4Dress(w,d){try{if(!RHY_E4.on)return false;
+  (w.SONGS||[]).forEach(rhyFill);(w.SONGS||[]).forEach(rhyE4);
+  if(!(w.SONGS||[]).length||!(w.SONGS||[]).every(s=>s.charts&&Object.prototype.hasOwnProperty.call(s.charts,'easy4')))return false;   /* 하나라도 없으면 예전 쉬움 */
+  const OP=w.Object.prototype;
+  if(!Object.getOwnPropertyDescriptor(OP,'easy4'))Object.defineProperty(OP,'easy4',{configurable:true,enumerable:false,
+    get(){return (this&&typeof this.normal==='number'&&typeof this.hard==='number')?RHY_E4.spd:undefined;},   /* SPEED 일 때만 숫자 */
+    set(v){Object.defineProperty(this,'easy4',{value:v,writable:true,enumerable:true,configurable:true});}});
+  const b=d.querySelector('#lvList button[data-lv="easy"]');if(!b)return false;
+  b.dataset.lv='easy4';const sm=b.querySelector('small');if(sm)sm.textContent='네 줄 · 천천히';
+  return true;}catch(e){console.warn('rhyE4Dress',e);return false;}}
+/* 결과(쉬움 4줄): 별을 '맞힌 음표 비율'로 · 말·최고 기록은 예전 쉬움 기록과 합쳐서 */
+function rhyE4Res(w,d,st,hit){try{const q=s=>d.querySelector(s),n=st.n||1,r=hit/n,s=r>=.9?3:r>=.65?2:r>=.35?1:0;
+  const S=q('#rStars');if(S)S.textContent='★'.repeat(s)+'☆'.repeat(3-s);
+  const m=q('#rMsg');if(m)m.textContent=['처음엔 다 그래요! 한 번 더 해 볼까요? 🌱','좋아요! 조금만 더! 💪','정말 잘했어요! 👏','완벽해요! 리듬 천재 지우! 🎉'][s];
+  const so=rhySong(w,d),sc=Math.round(st.score||0),key=(so?so.id:'')+'|'+sc+'|'+hit+'|'+n;let tx=d.__e4b&&d.__e4b.k===key?d.__e4b.t:null;
+  if(tx==null){let b=0;if(RHY_OB&&so&&RHY_OB.k===so.id+'_easy')b=RHY_OB.b||0;
+    else if(so){try{b=+(w.localStorage.getItem(`jr_best_${so.id}_easy`)||0);}catch(_){}}
+    tx=sc>b&&b?'최고 기록을 넘었어요! 🎉':b?`최고 기록 ${Math.max(b,sc).toLocaleString()}점`:hit>0?'🏅 이 곡 첫 기록이에요!':'';d.__e4b={k:key,t:tx};}
+  const B=q('#rBest');if(B)B.textContent=tx;
+}catch(e){console.warn('rhyE4Res',e);}}
+/* ===== WP9 끝 ===== */
 </script>
 </body>
 </html>
